@@ -1,9 +1,3 @@
--- =========================================================
--- Clinic System - Database Schema
--- MySQL 8.0+
--- Creates the database structure only (no sample records).
--- =========================================================
-
 CREATE DATABASE IF NOT EXISTS `clinic_system`
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
@@ -88,8 +82,3 @@ CREATE TABLE IF NOT EXISTS `slots` (
   UNIQUE KEY `doctor_id` (`doctor_id`,`slot_date`,`start_time`),
   CONSTRAINT `slots_ibfk_1` FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`doctor_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- Notes:
--- The exported database defines a foreign key only from slots.doctor_id
--- to doctors.doctor_id. Other *_id columns are NOT declared as foreign keys
--- in the supplied dump, so this file preserves the exported schema exactly.

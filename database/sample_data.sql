@@ -1,12 +1,5 @@
--- =========================================================
--- Clinic System - Sample / Initial Data
--- MySQL 8.0+
--- Run schema.sql before running this file.
--- =========================================================
-
 USE `clinic_system`;
 
--- Doctors
 INSERT INTO `doctors`
   (`doctor_id`, `name`, `specialty`, `consultation_fee`, `room`)
 VALUES
@@ -16,7 +9,6 @@ VALUES
   (4, 'Dr. Omar Nabil', 'Pediatrics', 300.00, 'B-202'),
   (5, 'Dr. Laila Samir', 'Dentistry', 250.00, 'C-301');
 
--- Insurance Plans
 INSERT INTO `insurance_plans`
   (`plan_code`, `plan_name`, `coverage_percent`, `max_coverage`)
 VALUES
@@ -24,9 +16,7 @@ VALUES
   ('GOLD', 'Gold Care', 80.00, 500.00),
   ('STAFF', 'University Staff', 100.00, 300.00);
 
--- Available appointment slots
--- Doctors must be inserted before slots because slots.doctor_id
--- references doctors.doctor_id.
+
 INSERT INTO `slots`
   (`slot_id`, `doctor_id`, `slot_date`, `start_time`, `status`)
 VALUES
@@ -51,5 +41,3 @@ VALUES
   (19, 5, '2026-12-27', '10:30:00', 'AVAILABLE'),
   (20, 5, '2026-12-27', '10:00:00', 'AVAILABLE');
 
--- The supplied export contained no sample rows for:
--- appointments, invoices, notification_log, or patients.
