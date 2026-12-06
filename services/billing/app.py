@@ -59,11 +59,11 @@ def get_insurance_plan(plan_code):
         app.logger.exception("Database error")
 
         return jsonify({
-            "error": {
-                "code": "DATABASE_ERROR",
-                "message": "Unable to retrieve insurance plan"
-            }
-        }), 503
+        "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Service is temporarily unavailable"
+        }
+    }), 503
 
     finally:
         if cursor is not None:
