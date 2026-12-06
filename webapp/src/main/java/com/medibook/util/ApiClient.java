@@ -74,6 +74,23 @@ public final class ApiClient {
         return send(req);
     }
 
+    public static Result putJson(String url, JsonObject body) throws IOException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(5))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
+        return send(req);
+    }
+
+    public static Result put(String url) throws IOException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(5))
+                .PUT(HttpRequest.BodyPublishers.noBody())
+                .build();
+        return send(req);
+    }
+
     private static Result send(HttpRequest req) throws IOException {
         try {
             HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());

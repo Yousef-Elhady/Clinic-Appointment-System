@@ -26,4 +26,8 @@ public final class AppConfig {
     public static String clinicName() { return "MediBook-" + teamNumber(); }
 
     public static String patientServiceUrl() { return P.getProperty("service.patient.url"); }
+    public static String doctorServiceUrl() { return P.getProperty("service.doctor.url"); }
+    public static String billingServiceUrl() { return P.getProperty("service.billing.url"); }
+    public static String appointmentServiceUrl() { return P.getProperty("service.appointment.url"); }
+    public static String notificationServiceUrl() { return P.getProperty("service.notification.url"); }
 }

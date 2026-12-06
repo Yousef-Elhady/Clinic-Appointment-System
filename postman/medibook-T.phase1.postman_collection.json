@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "MediBook Team 31 - Phase 1",
+    "description": "Unified Phase 1 Postman collection for MediBook-31.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "doctorUrl", "value": "http://localhost:5002"},
+    {"key": "billingUrl", "value": "http://localhost:5003"},
+    {"key": "patientUrl", "value": "http://localhost:5004"},
+    {"key": "notificationUrl", "value": "http://localhost:5005"},
+    {"key": "appointmentUrl", "value": "http://localhost:5001"}
+  ],
+  "item": [
+    {
+      "name": "Health checks",
+      "item": [
+        {"name":"Appointment health","request":{"method":"GET","url":"{{appointmentUrl}}/health"}},
+        {"name":"Doctor health","request":{"method":"GET","url":"{{doctorUrl}}/health"}},
+        {"name":"Billing health","request":{"method":"GET","url":"{{billingUrl}}/health"}},
+        {"name":"Patient health","request":{"method":"GET","url":"{{patientUrl}}/health"}},
+        {"name":"Notification health","request":{"method":"GET","url":"{{notificationUrl}}/health"}}
+      ]
+    },
+    {
+      "name":"Doctor and Schedule",
+      "item":[
+        {"name":"List doctors","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors"}},
+        {"name":"Filter ENT doctors","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors?specialty=ENT"}},
+        {"name":"Get doctor 1","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors/1"}},
+        {"name":"Doctor 1 slots","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors/1/slots"}},
+        {"name":"Doctor 1 slots on date","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors/1/slots?date=2026-12-27"}},
+        {"name":"Get slot 1","request":{"method":"GET","url":"{{doctorUrl}}/api/slots/1"}},
+        {"name":"Doctor not found","request":{"method":"GET","url":"{{doctorUrl}}/api/doctors/999"}},
+        {"name":"Slot not found","request":{"method":"GET","url":"{{doctorUrl}}/api/slots/999"}},
+        {"name":"Reserve slot 1","request":{"method":"PUT","url":"{{doctorUrl}}/api/slots/1/reserve"}},
+        {"name":"Reserve slot again","request":{"method":"PUT","url":"{{doctorUrl}}/api/slots/1/reserve"}},
+        {"name":"Release slot 1","request":{"method":"PUT","url":"{{doctorUrl}}/api/slots/1/release"}},
+        {"name":"Release slot again","request":{"method":"PUT","url":"{{doctorUrl}}/api/slots/1/release"}}
+      ]
+    },
+    {
+      "name":"Patient",
+      "item":[
+        {
+          "name":"Register no-insurance patient",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"Test Patient\",\"email\":\"test31@example.com\",\"phone\":\"01012345678\",\"password\":\"secret123\",\"insurance_plan_code\":null}"},
+            "url":"{{patientUrl}}/api/patients/register"
+          }
+        },
+        {
+          "name":"Register BASIC patient",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"Basic Patient\",\"email\":\"basic31@example.com\",\"phone\":\"01012345679\",\"password\":\"secret123\",\"insurance_plan_code\":\"BASIC\"}"},
+            "url":"{{patientUrl}}/api/patients/register"
+          }
+        },
+        {
+          "name":"Register GOLD patient",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"Gold Patient\",\"email\":\"gold31@example.com\",\"phone\":\"01012345680\",\"password\":\"secret123\",\"insurance_plan_code\":\"GOLD\"}"},
+            "url":"{{patientUrl}}/api/patients/register"
+          }
+        },
+        {
+          "name":"Login",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"email\":\"test31@example.com\",\"password\":\"secret123\"}"},
+            "url":"{{patientUrl}}/api/patients/login"
+          }
+        },
+        {
+          "name":"Invalid credentials",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"email\":\"test31@example.com\",\"password\":\"wrong\"}"},
+            "url":"{{patientUrl}}/api/patients/login"
+          }
+        },
+        {"name":"Get patient 1","request":{"method":"GET","url":"{{patientUrl}}/api/patients/1"}},
+        {"name":"Patient not found","request":{"method":"GET","url":"{{patientUrl}}/api/patients/999"}},
+        {"name":"Add completed visit","request":{"method":"PUT","url":"{{patientUrl}}/api/patients/1/visits"}},
+        {
+          "name":"Invalid registration",
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"\",\"email\":\"bad-email\",\"phone\":\"123\",\"password\":\"123\"}"},
+            "url":"{{patientUrl}}/api/patients/register"
+          }
+        }
+      ]
+    },
+    {
+      "name":"Billing",
+      "item":[
+        {"name":"Get BASIC plan","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/BASIC"}},
+        {"name":"Get GOLD plan","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/GOLD"}},
+        {"name":"Get STAFF plan","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/STAFF"}},
+        {"name":"Plan not found","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/UNKNOWN"}}
+      ]
+    }
+  ]
+}

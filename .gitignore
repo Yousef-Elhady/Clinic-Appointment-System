@@ -8,3 +8,6 @@ __pycache__/
 
 # Environment variables
 .env
+
+# Java build output
+webapp/target/
