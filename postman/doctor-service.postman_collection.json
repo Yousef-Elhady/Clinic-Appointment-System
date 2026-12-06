@@ -1,0 +1,669 @@
+{
+  "info": {
+    "name": "MediBook - Doctor & Schedule Service (5002)",
+    "description": "Member 2 tests for the Doctor & Schedule Service. Requires MySQL with database/schema.sql and database/sample_data.sql loaded, and the Doctor Service running on port 5002. Run folders in order: folder 5 reserves slot 4 and releases it again at the end, so the run can be repeated. IDs (doctor 1, slot 4) come from sample_data.sql.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Health",
+      "item": [
+        {
+          "name": "Health check (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Service is doctor and UP\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({service: \"doctor\", status: \"UP\"});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - Doctors",
+      "item": [
+        {
+          "name": "Get all doctors (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of 5 sample doctors\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "    pm.expect(json.length).to.eql(5);",
+                  "});",
+                  "pm.test(\"Doctor 1 has all fields and a numeric fee\", () => {",
+                  "    const doc = pm.response.json().find(d => d.doctor_id === 1);",
+                  "    pm.expect(doc).to.have.all.keys(\"doctor_id\", \"name\", \"specialty\", \"consultation_fee\", \"room\");",
+                  "    pm.expect(doc.name).to.eql(\"Dr. Mona Khaled\");",
+                  "    pm.expect(doc.specialty).to.eql(\"Cardiology\");",
+                  "    pm.expect(typeof doc.consultation_fee).to.eql(\"number\");",
+                  "    pm.expect(doc.consultation_fee).to.eql(600);",
+                  "    pm.expect(doc.room).to.eql(\"A-101\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get doctors filtered by specialty Cardiology (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Only Dr. Mona Khaled is returned\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(json[0].specialty).to.eql(\"Cardiology\");",
+                  "    pm.expect(json[0].name).to.eql(\"Dr. Mona Khaled\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?specialty=Cardiology",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"],
+              "query": [{"key": "specialty", "value": "Cardiology"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get doctors filtered by unknown specialty (200 empty array)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Empty array, not an error\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?specialty=Nope",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"],
+              "query": [{"key": "specialty", "value": "Nope"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get one doctor (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Doctor 2 is Dr. Hany Fawzy, ENT, 350, A-102\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({doctor_id: 2, name: \"Dr. Hany Fawzy\", specialty: \"ENT\", consultation_fee: 350, room: \"A-102\"});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "2"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get nonexistent doctor (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"NOT_FOUND\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "999999"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Doctor slots",
+      "item": [
+        {
+          "name": "Get available slots for doctor 1, sorted (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"4 slots, all AVAILABLE, all for doctor 1\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"array\").with.lengthOf(4);",
+                  "    json.forEach(s => {",
+                  "        pm.expect(s).to.have.all.keys(\"slot_id\", \"doctor_id\", \"slot_date\", \"start_time\", \"status\");",
+                  "        pm.expect(s.doctor_id).to.eql(1);",
+                  "        pm.expect(s.status).to.eql(\"AVAILABLE\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Dates are YYYY-MM-DD and times are HH:MM\", () => {",
+                  "    pm.response.json().forEach(s => {",
+                  "        pm.expect(s.slot_date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "        pm.expect(s.start_time).to.match(/^\\d{2}:\\d{2}$/);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Sorted by date then start time (sample data is inserted out of order)\", () => {",
+                  "    const json = pm.response.json();",
+                  "    for (let i = 1; i < json.length; i++) {",
+                  "        const prev = json[i - 1].slot_date + \" \" + json[i - 1].start_time;",
+                  "        const curr = json[i].slot_date + \" \" + json[i].start_time;",
+                  "        pm.expect(curr > prev).to.be.true;",
+                  "    }",
+                  "    pm.expect(json[0].slot_date + \" \" + json[0].start_time).to.eql(\"2026-12-27 10:00\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/1/slots",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "1", "slots"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter doctor slots by date 2026-12-27 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 slots, all on 2026-12-27\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"array\").with.lengthOf(2);",
+                  "    json.forEach(s => pm.expect(s.slot_date).to.eql(\"2026-12-27\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/1/slots?date=2026-12-27",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "1", "slots"],
+              "query": [{"key": "date", "value": "2026-12-27"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter doctor slots by a date with no slots (200 empty array)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Empty array, not an error\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/1/slots?date=2026-12-29",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "1", "slots"],
+              "query": [{"key": "date", "value": "2026-12-29"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots with an invalid date (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"VALIDATION_ERROR\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/1/slots?date=27-12-2026",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "1", "slots"],
+              "query": [{"key": "date", "value": "27-12-2026"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots with a non-strict date 2026-2-7 (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"VALIDATION_ERROR\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/1/slots?date=2026-2-7",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "1", "slots"],
+              "query": [{"key": "date", "value": "2026-2-7"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Slots for a nonexistent doctor (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"NOT_FOUND\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/999999/slots",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "999999", "slots"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Single slot",
+      "item": [
+        {
+          "name": "Get one slot (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Slot 4 is 2026-12-27 10:00 AVAILABLE\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({slot_id: 4, doctor_id: 1, slot_date: \"2026-12-27\", start_time: \"10:00\", status: \"AVAILABLE\"});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a nonexistent slot (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"NOT_FOUND\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "999999"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 - Reserve and release slot 4 (run in order; restores slot 4 to AVAILABLE)",
+      "item": [
+        {
+          "name": "Reserve slot 4 (200 BOOKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returned slot is BOOKED\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.slot_id).to.eql(4);",
+                  "    pm.expect(json.status).to.eql(\"BOOKED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4/reserve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4", "reserve"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Booked slot 4 can still be retrieved (200 BOOKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Slot 4 is BOOKED\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"BOOKED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve slot 4 again (409 SLOT_NOT_AVAILABLE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"SLOT_NOT_AVAILABLE\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4/reserve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4", "reserve"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve a nonexistent slot (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/999999/reserve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "999999", "reserve"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release slot 4 (200 AVAILABLE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returned slot is AVAILABLE again\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.slot_id).to.eql(4);",
+                  "    pm.expect(json.status).to.eql(\"AVAILABLE\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4/release",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4", "release"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release slot 4 again while AVAILABLE (409 INVALID_STATUS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"INVALID_STATUS\");",
+                  "    pm.expect(json.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/4/release",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "4", "release"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release a nonexistent slot (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body uses the standard error format\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/999999/release",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "slots", "999999", "release"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5002"
+    }
+  ]
+}
