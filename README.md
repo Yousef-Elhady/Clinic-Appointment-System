@@ -7,7 +7,7 @@ Team 31 project for IS434.
 - Clinic name: `MediBook-31`
 - Team number: `31`
 - Booking fee: `51.00 EGP`
-- Loyalty threshold: `3 + (31 mod 3) = 5` completed visits
+- Loyalty threshold: `3 + (31 mod 3) = 4` completed visits
 - Loyalty discount: `10%`
 
 ## Repository structure
