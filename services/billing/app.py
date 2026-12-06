@@ -1,12 +1,46 @@
-import os
-
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from mysql.connector import Error
+from werkzeug.exceptions import HTTPException
 
-from config import get_db_connection
+from config import PORT, get_db_connection
 
 
 app = Flask(__name__)
+app.json.sort_keys = False
+
+
+def error_response(status, code, message):
+    return jsonify({
+        "error": {
+            "code": code,
+            "message": message
+        }
+    }), status
+
+
+@app.errorhandler(Error)
+def handle_database_error(exc):
+    app.logger.exception("Database error")
+    return error_response(503, "SERVICE_UNAVAILABLE",
+                          "The billing database is unavailable, please try again")
+
+
+@app.errorhandler(HTTPException)
+def handle_http_error(exc):
+    if exc.code == 404:
+        return error_response(404, "NOT_FOUND", f"No endpoint at {request.path}")
+    if exc.code == 405:
+        return error_response(405, "METHOD_NOT_ALLOWED",
+                              f"{request.method} is not allowed on {request.path}")
+    if exc.code == 400:
+        return error_response(400, "VALIDATION_ERROR", exc.description)
+    return error_response(exc.code, "HTTP_ERROR", exc.description)
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(exc):
+    app.logger.exception("Unexpected error")
+    return error_response(500, "INTERNAL_ERROR", "Unexpected error in the Billing Service")
 
 
 @app.get("/health")
@@ -74,10 +108,8 @@ def get_insurance_plan(plan_code):
 
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", 5003))
-
     app.run(
         host="0.0.0.0",
-        port=port,
+        port=PORT,
         debug=True
     )
