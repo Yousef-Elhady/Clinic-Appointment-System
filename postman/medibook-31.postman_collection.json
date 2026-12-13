@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "MediBook Team 31 - Phase 1",
-    "description": "Unified Phase 1 Postman collection for MediBook-31.",
+    "name": "medibook-31",
+    "description": "Merged MediBook-31 collection: Phase 1 (all services) + Phase 2.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -9,7 +9,11 @@
     {"key": "billingUrl", "value": "http://localhost:5003"},
     {"key": "patientUrl", "value": "http://localhost:5004"},
     {"key": "notificationUrl", "value": "http://localhost:5005"},
-    {"key": "appointmentUrl", "value": "http://localhost:5001"}
+    {"key": "appointmentUrl", "value": "http://localhost:5001"},
+    {"key": "patientId", "value": "1"},
+    {"key": "doctorId", "value": "1"},
+    {"key": "appointmentId", "value": "9001"},
+    {"key": "planCode", "value": "GOLD"}
   ],
   "item": [
     {
@@ -108,6 +112,160 @@
         {"name":"Get GOLD plan","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/GOLD"}},
         {"name":"Get STAFF plan","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/STAFF"}},
         {"name":"Plan not found","request":{"method":"GET","url":"{{billingUrl}}/api/billing/plans/UNKNOWN"}}
+      ]
+    },
+    {
+      "name": "Billing Service - Phase 2",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{billingUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health returns 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get insurance plan",
+          "request": {
+            "method": "GET",
+            "url": "{{billingUrl}}/api/billing/plans/{{planCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plan lookup returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Plan fields exist', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('plan_code');",
+                  "  pm.expect(body).to.have.property('coverage_percent');",
+                  "  pm.expect(body).to.have.property('max_coverage');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": {{doctorId}}\n}"
+            },
+            "url": "{{billingUrl}}/api/billing/quote"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Quote returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Quote contains price breakdown', function () {",
+                  "  const body = pm.response.json();",
+                  "  ['consultation_fee', 'loyalty_discount', 'insurance_covered', 'booking_fee', 'total'].forEach(k => pm.expect(body).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": {{appointmentId}},\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": {{doctorId}}\n}"
+            },
+            "url": "{{billingUrl}}/api/billing/invoices"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invoice created or duplicate conflict', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test('Invoice response has ID and ISSUED status', function () {",
+                  "    pm.expect(body).to.have.property('invoice_id');",
+                  "    pm.expect(body.status).to.eql('ISSUED');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get invoice",
+          "request": {
+            "method": "GET",
+            "url": "{{billingUrl}}/api/billing/invoices/{{appointmentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invoice lookup returns 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel invoice",
+          "request": {
+            "method": "PUT",
+            "url": "{{billingUrl}}/api/billing/invoices/{{appointmentId}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancel returns 200 or already-cancelled conflict', function () {",
+                  "  pm.expect([200, 409]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
       ]
     }
   ]
