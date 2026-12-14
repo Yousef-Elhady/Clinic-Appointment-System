@@ -9,6 +9,13 @@ load_dotenv()
 TEAM_NUMBER = 31
 PORT = 5005
 
+APPOINTMENT_URL = os.getenv("APPOINTMENT_URL", "http://localhost:5001")
+PATIENT_URL = os.getenv("PATIENT_URL", "http://localhost:5004")
+DOCTOR_URL = os.getenv("DOCTOR_URL", "http://localhost:5002")
+BILLING_URL = os.getenv("BILLING_URL", "http://localhost:5003")
+
+TIMEOUT = 3
+
 
 def get_db_connection():
     return mysql.connector.connect(
