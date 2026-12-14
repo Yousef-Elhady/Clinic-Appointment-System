@@ -10,12 +10,12 @@ TEAM_NUMBER = 31
 CLINIC_NAME = f"MediBook-{TEAM_NUMBER}"
 PORT = 5005
 
-APPOINTMENT_URL = os.getenv("APPOINTMENT_URL", "http://localhost:5001")
-PATIENT_URL = os.getenv("PATIENT_URL", "http://localhost:5004")
-DOCTOR_URL = os.getenv("DOCTOR_URL", "http://localhost:5002")
-BILLING_URL = os.getenv("BILLING_URL", "http://localhost:5003")
+APPOINTMENT_SERVICE_URL = os.getenv("APPOINTMENT_SERVICE_URL", "http://127.0.0.1:5001").rstrip("/")
+DOCTOR_SERVICE_URL = os.getenv("DOCTOR_SERVICE_URL", "http://127.0.0.1:5002").rstrip("/")
+PATIENT_SERVICE_URL = os.getenv("PATIENT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
+BILLING_SERVICE_URL = os.getenv("BILLING_SERVICE_URL", "http://127.0.0.1:5003").rstrip("/")
 
-TIMEOUT = 3
+REQUEST_TIMEOUT = 3
 
 
 def get_db_connection():
