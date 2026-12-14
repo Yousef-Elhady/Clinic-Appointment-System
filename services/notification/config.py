@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TEAM_NUMBER = 31
+CLINIC_NAME = f"MediBook-{TEAM_NUMBER}"
 PORT = 5005
 
 APPOINTMENT_URL = os.getenv("APPOINTMENT_URL", "http://localhost:5001")
