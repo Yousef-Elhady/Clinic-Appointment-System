@@ -1,0 +1,26 @@
+/* Shared by myappointments.jsp and doctor.jsp. Colour variables come from medibook-pages.css */
+.topbar nav { display: inline-flex; gap: 16px; margin-right: 18px; }
+.topbar nav a.current { text-decoration: underline; text-underline-offset: 4px; }
+.flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; background: var(--teal-soft); color: var(--teal-dark); }
+.demo-banner { background: #fff6dd; color: #6b4f00; border: 1px solid #ecd48a; padding: 8px 14px; border-radius: 8px; margin-bottom: 16px; font-size: .9rem; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+table.tbl th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+table.tbl td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.tbl tr:last-child td { border-bottom: 0; }
+table.tbl td.reason { max-width: 260px; overflow-wrap: anywhere; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }
+.status-CONFIRMED { background: var(--teal-soft); color: var(--teal-dark); }
+.status-COMPLETED { background: #e6edf9; color: #234a91; }
+.status-CANCELLED { background: #eceeee; color: #5a6666; }
+.btn-danger { background: #fff; color: var(--danger); border: 1px solid var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); }
+.btn-sm { padding: 6px 12px; font-size: .88rem; }
+td form { display: inline; margin: 0; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty-state { background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: 32px; text-align: center; color: var(--muted); }
+.filter-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.filter-form label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+.filter-form select, .filter-form input[type=date] { padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-width: 200px; }
+.filter-form select:focus, .filter-form input:focus, .btn:focus-visible { outline: 3px solid #7cc5bf; outline-offset: 1px; }
+.hint { font-size: .82rem; color: var(--muted); }
