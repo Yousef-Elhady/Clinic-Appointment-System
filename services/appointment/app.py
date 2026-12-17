@@ -464,7 +464,6 @@ def list_appointments():
 
         return jsonify(result), 200
 
-    # Existing Phase 2 query: ?patient_id=...
     if raw_patient_id is None:
         raise ApiError(400, "VALIDATION_ERROR", "patient_id is required")
 
