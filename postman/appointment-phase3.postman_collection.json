@@ -1,0 +1,655 @@
+{
+  "info": {
+    "name": "MediBook - Appointment Service Phase 3 (5001)",
+    "description": "Member 2 Phase 3 tests for Appointment Service. Requires schema+sample_data loaded and all 5 services running. Run in order. Uses doctor 1 slot and creates its own bookings. Reload SQL before rerun if slots are exhausted.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "appointmentUrl",
+      "value": "http://127.0.0.1:5001"
+    },
+    {
+      "key": "doctorUrl",
+      "value": "http://127.0.0.1:5002"
+    },
+    {
+      "key": "patientUrl",
+      "value": "http://127.0.0.1:5004"
+    },
+    {
+      "key": "billingUrl",
+      "value": "http://127.0.0.1:5003"
+    },
+    {
+      "key": "notificationUrl",
+      "value": "http://127.0.0.1:5005"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Setup",
+      "item": [
+        {
+          "name": "Register patient for Phase 3 (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phase3 Test\",\n  \"email\": \"phase3.member2.{{timestamp}}@example.com\",\n  \"phone\": \"01000000031\",\n  \"password\": \"pass1234\",\n  \"insurance_plan_code\": \"GOLD\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('timestamp', Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('p3PatientId', json.patient_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get free slot for doctor 1 (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1/slots",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1",
+                "slots"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const slots = pm.response.json();",
+                  "pm.expect(slots.length).to.be.above(0);",
+                  "pm.collectionVariables.set('p3SlotA', slots[0].slot_id);",
+                  "pm.collectionVariables.set('p3SlotADate', slots[0].slot_date);",
+                  "pm.collectionVariables.set('p3SlotATime', slots[0].start_time);",
+                  "if (slots.length > 1) { pm.collectionVariables.set('p3SlotB', slots[1].slot_id); pm.collectionVariables.set('p3SlotBDate', slots[1].slot_date); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book appointment A (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{p3PatientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{p3SlotA}},\n  \"reason\": \"Phase 3 cancel test\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('p3ApptA', json.appointment_id);",
+                  "pm.expect(json.status).to.eql('CONFIRMED');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Cancel appointment",
+      "item": [
+        {
+          "name": "Cancel - unknown appointment (404)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1999999999/cancel",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "1999999999",
+                "cancel"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel appointment A (200)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{p3ApptA}}/cancel",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{p3ApptA}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.status).to.eql('CANCELLED');",
+                  "pm.expect(json.appointment_id).to.eql(Number(pm.collectionVariables.get('p3ApptA')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel again - invalid status (409)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{p3ApptA}}/cancel",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{p3ApptA}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_STATUS');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelled slot is AVAILABLE again (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{p3SlotA}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{p3SlotA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('AVAILABLE');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book cancelled slot again (201) - evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{p3PatientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{p3SlotA}},\n  \"reason\": \"Rebook cancelled slot\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('p3ApptRebook', json.appointment_id);",
+                  "pm.expect(json.status).to.eql('CONFIRMED');",
+                  "pm.expect(json.slot.slot_id).to.eql(Number(pm.collectionVariables.get('p3SlotA')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Complete appointment",
+      "item": [
+        {
+          "name": "Book appointment B for complete test (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{p3PatientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{p3SlotB}},\n  \"reason\": \"Phase 3 complete test\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('p3ApptB', json.appointment_id);",
+                  "pm.collectionVariables.set('p3ApptBSlotDate', json.slot.slot_date);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete - unknown appointment (404)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1999999999/complete",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "1999999999",
+                "complete"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete appointment B (200)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{p3ApptB}}/complete",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{p3ApptB}}",
+                "complete"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.status).to.eql('COMPLETED');",
+                  "pm.expect(json.appointment_id).to.eql(Number(pm.collectionVariables.get('p3ApptB')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete again - invalid status (409)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{p3ApptB}}/complete",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{p3ApptB}}",
+                "complete"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_STATUS');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient visits incremented (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/{{p3PatientId}}",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "{{p3PatientId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.completed_visits).to.be.above(0);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Doctor dashboard query (F1)",
+      "item": [
+        {
+          "name": "Dashboard - missing doctor_id/date (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?date=2026-12-27",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments?date=2026-12-27"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - invalid date (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?doctor_id=1&date=not-a-date",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments?doctor_id=1&date=not-a-date"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - doctor not found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?doctor_id=999999&date=2026-12-27",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments?doctor_id=999999&date=2026-12-27"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - doctor 1 appointments for booked slot date (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?doctor_id=1&date={{p3SlotADate}}",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments?doctor_id=1&date={{p3SlotADate}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.expect(rows).to.be.an('array');",
+                  "if (rows.length > 0) {",
+                  "  const r = rows[0];",
+                  "  pm.expect(r).to.have.property('appointment_id');",
+                  "  pm.expect(r).to.have.property('patient_name');",
+                  "  pm.expect(r).to.have.property('slot_date');",
+                  "  pm.expect(r).to.have.property('start_time');",
+                  "  pm.expect(r).to.have.property('status');",
+                  "  pm.expect(r).to.have.property('reason');",
+                  "}",
+                  "pm.expect(rows.some(r => r.appointment_id === Number(pm.collectionVariables.get('p3ApptRebook')))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
