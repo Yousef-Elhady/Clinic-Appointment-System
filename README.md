@@ -20,11 +20,11 @@ Taken from the commit history.
 - Doctor & Schedule Service (`services/doctor/`): Mindlessdev
 - Patient Service (`services/patient/`): Belal Alaa El-Shabrawy
 - Billing Service (`services/billing/`): Mohammed Ismail, with the error handling standardised by Mindlessdev
-- Appointment Service (`services/appointment/`): Mindlessdev (booking, cancel, complete, doctor dashboard query)
-- Notification Service (`services/notification/`): Yousef Elhady
+- Appointment Service (`services/appointment/`): Mindlessdev (booking, cancel, complete, doctor dashboard query), Mohammed Ismail (F2 reschedule)
+- Notification Service (`services/notification/`): Yousef Elhady, with Phase 3 fixes by Mohammed Ismail
 - JSP pages and servlets (`webapp/`):
   - register, login, logout, AuthFilter, `book.jsp`, `myappointments.jsp`, `doctor.jsp`: Mohamed Yousry
-  - doctors and slots pages, QuoteServlet, BookServlet, `confirmation.jsp`: Yousef Elhady
+  - doctors and slots pages, QuoteServlet, BookServlet, `confirmation.jsp`, MyAppointmentsServlet, CancelServlet, DoctorDashboardServlet: Yousef Elhady
 - Postman collection, integration testing and QA (`postman/`, `docs/`): Abdulrahman Alrashi (Phase 1), Belal Alaa El-Shabrawy (Phases 2 and 3)
 
 ## Team parameters
@@ -88,15 +88,13 @@ Create one file named `.env` in the repository root:
 
 ```
 DB_PASSWORD=choose_a_password
-DOCTOR_SERVICE_URL=http://127.0.0.1:5002
-PATIENT_SERVICE_URL=http://127.0.0.1:5004
 ```
 
 Every `config.py` calls `load_dotenv()`, which looks in the service's folder and then in the folders above it, so this one file is read by all five services. Git ignores `.env`, so the password never reaches GitHub.
 
 The other database settings have defaults in `config.py`: `DB_HOST=localhost`, `DB_PORT=3306`, `DB_USER=clinic_user`, `DB_NAME=clinic_system`. Add them to `.env` only if yours are different.
 
-Service URLs have defaults in each `config.py`. The two URL lines above are needed for the Billing Service on Windows: its defaults use `localhost`, and on Windows every call to `localhost` waits about 2 seconds for IPv6 first. Billing then needs about 4 seconds for a quote, and the Appointment Service gives up after 3, so every booking fails. With `127.0.0.1` a quote takes about 40 milliseconds.
+Service URLs also have defaults in each `config.py`, and they all use `127.0.0.1`. Do not change them to `localhost`: on Windows every call to `localhost` waits about 2 seconds for IPv6 first, so a Billing quote would take about 4 seconds and the Appointment Service, which gives up after 3, would fail every booking. With `127.0.0.1` a quote takes about 40 milliseconds.
 
 ### 3. The five services
 
@@ -172,6 +170,7 @@ Appointment (5001)
 - `GET /api/appointments?doctor_id=1&date=2026-12-27` (doctor dashboard, F1)
 - `PUT /api/appointments/{appointment_id}/cancel`
 - `PUT /api/appointments/{appointment_id}/complete`
+- `PUT /api/appointments/{appointment_id}/reschedule` with `{"new_slot_id": 12}` (F2: another free slot of the same doctor; the invoice stays the same)
 
 Notification (5005)
 - `POST /api/notifications/send`
@@ -188,5 +187,5 @@ How to run it, what it checks and the latest results are in `docs/phase3-test-re
 - `database/`: `schema.sql` and `sample_data.sql`
 - `services/`: one folder per Flask service, each with `app.py`, `config.py` and `requirements.txt`
 - `webapp/`: the JSP/Servlet project (Maven)
-- `postman/`: `medibook-31.postman_collection.json` (the full collection) and older per-service collections
+- `postman/`: `medibook-31.postman_collection.json` (the full collection) and the per-service collections, including `appointment-reschedule` and `notification-service` for Phase 3
 - `docs/`: integration checklists and test results

@@ -6,14 +6,14 @@ Folder 16 One service down (manual) / Billing down
 Sub-folder Book (booking is undone)
   GET http://127.0.0.1:5003/health [errored]
      connect ECONNREFUSED 127.0.0.1:5003
-  POST http://127.0.0.1:5001/api/appointments/book [503 SERVICE UNAVAILABLE, 305B, 4.4s]
+  POST http://127.0.0.1:5001/api/appointments/book [503 SERVICE UNAVAILABLE, 305B, 4.7s]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 503
   Pass  error.code is SERVICE_UNAVAILABLE
-  GET http://127.0.0.1:5002/api/slots/17   GET http://127.0.0.1:5001/api/appointments?patient_id=3 [200 OK, 283B, 8ms]
+  GET http://127.0.0.1:5002/api/slots/17   GET http://127.0.0.1:5001/api/appointments?patient_id=3 [200 OK, 283B, 37ms]
   Pass  The slot was not left BOOKED
-[200 OK, 625B, 11ms]
+[200 OK, 625B, 50ms]
   Pass  No CONFIRMED appointment was left on that slot
 
 Sub-folder Register with an insurance plan
@@ -28,20 +28,20 @@ Sub-folder Register with an insurance plan
 Sub-folder Cancel
   GET http://127.0.0.1:5003/health [errored]
      connect ECONNREFUSED 127.0.0.1:5003
-  PUT http://127.0.0.1:5001/api/appointments/3/cancel [503 SERVICE UNAVAILABLE, 305B, 2.2s]
+  PUT http://127.0.0.1:5001/api/appointments/3/cancel [503 SERVICE UNAVAILABLE, 305B, 2.3s]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 503
   Pass  error.code is SERVICE_UNAVAILABLE
-  GET http://127.0.0.1:5001/api/appointments/3   GET http://127.0.0.1:5002/api/slots/4 [200 OK, 302B, 7ms]
+  GET http://127.0.0.1:5001/api/appointments/3   GET http://127.0.0.1:5002/api/slots/3 [200 OK, 302B, 34ms]
   Pass  Appointment C is still CONFIRMED (nothing half-done)
-[200 OK, 279B, 9ms]
+[200 OK, 279B, 44ms]
   Pass  Its slot is still BOOKED
 
 Sub-folder Send CONFIRMED notification
   GET http://127.0.0.1:5003/health [errored]
      connect ECONNREFUSED 127.0.0.1:5003
-  POST http://127.0.0.1:5005/api/notifications/send [503 SERVICE UNAVAILABLE, 287B, 2s]
+  POST http://127.0.0.1:5005/api/notifications/send [503 SERVICE UNAVAILABLE, 287B, 2.1s]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 503
@@ -50,29 +50,29 @@ Sub-folder Send CONFIRMED notification
 Sub-folder Doctor & Schedule still answers
   GET http://127.0.0.1:5003/health [errored]
      connect ECONNREFUSED 127.0.0.1:5003
-  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 23ms]
+  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 18ms]
   Pass  Response is JSON
   Pass  Status is 200
 
----------------------------------------------------------------------
-|                         |           executed |             failed |
---------------------------+--------------------+---------------------
-|              iterations |                  1 |                  0 |
---------------------------+--------------------+---------------------
-|                requests |                 14 |                  5 |
---------------------------+--------------------+---------------------
-|            test-scripts |                 10 |                  0 |
---------------------------+--------------------+---------------------
-|      prerequest-scripts |                  5 |                  0 |
---------------------------+--------------------+---------------------
-|              assertions |                 22 |                  0 |
----------------------------------------------------------------------
-| total run duration: 11.3s                                         |
----------------------------------------------------------------------
-| total data received: 2.04kB (approx)                              |
----------------------------------------------------------------------
-| average response time: 1113ms [min: 7ms, max: 4.4s, s.d.: 1553ms] |
----------------------------------------------------------------------
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  14 |                  5 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  10 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   5 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  22 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 12.4s                                          |
+----------------------------------------------------------------------
+| total data received: 2.04kB (approx)                               |
+----------------------------------------------------------------------
+| average response time: 1181ms [min: 18ms, max: 4.7s, s.d.: 1634ms] |
+----------------------------------------------------------------------
 
 [31m  # [39m[31m failure [39m[31m detail                              [39m
 [90m    [39m[90m         [39m[90m                                     [39m

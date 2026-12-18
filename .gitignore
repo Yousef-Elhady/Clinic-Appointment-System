@@ -11,3 +11,6 @@ __pycache__/
 
 # Java build output
 webapp/target/
+
+# Archives (the submission ZIP is built with git archive, never committed)
+*.zip

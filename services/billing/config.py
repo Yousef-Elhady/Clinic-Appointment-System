@@ -13,11 +13,11 @@ LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3)
 LOYALTY_DISCOUNT_PERCENT = 10
 
 DOCTOR_SERVICE_URL = os.getenv(
-    "DOCTOR_SERVICE_URL", "http://localhost:5002"
+    "DOCTOR_SERVICE_URL", "http://127.0.0.1:5002"
 ).rstrip("/")
 
 PATIENT_SERVICE_URL = os.getenv(
-    "PATIENT_SERVICE_URL", "http://localhost:5004"
+    "PATIENT_SERVICE_URL", "http://127.0.0.1:5004"
 ).rstrip("/")
 
 REQUEST_TIMEOUT = 3
