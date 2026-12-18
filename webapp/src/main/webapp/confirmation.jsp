@@ -12,8 +12,12 @@
 <body>
 <div class="topbar">
     <span class="brand">MediBook</span>
-    <span>Welcome, <c:out value="${sessionScope.patient_name}"/>
-        <a href="${pageContext.request.contextPath}/logout">Log out</a></span>
+    <span>
+        Welcome, <c:out value="${sessionScope.patient_name}"/>
+        <a href="${pageContext.request.contextPath}/my-appointments">My appointments</a>
+        <a href="${pageContext.request.contextPath}/doctor-dashboard">Doctor dashboard</a>
+        <a href="${pageContext.request.contextPath}/logout">Log out</a>
+    </span>
 </div>
 <div class="container">
     <h1>Appointment #<c:out value="${booking.appointment_id}"/></h1>
