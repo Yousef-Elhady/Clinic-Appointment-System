@@ -13,6 +13,8 @@
     <span class="brand">MediBook</span>
     <span>
         Welcome, <c:out value="${sessionScope.patient_name}"/>
+        <a href="${pageContext.request.contextPath}/my-appointments">My appointments</a>
+        <a href="${pageContext.request.contextPath}/doctor-dashboard">Doctor dashboard</a>
         <a href="${pageContext.request.contextPath}/logout">Log out</a>
     </span>
 </div>
@@ -39,7 +41,6 @@
                 <c:forEach var="s" items="${entry.value}">
                     <div class="slot">
                         <span class="time"><c:out value="${s.start_time}"/></span>
-                        <%-- placeholder until book.jsp exists (Phase 2) --%>
                         <a class="btn" href="${pageContext.request.contextPath}/book?slot_id=${s.slot_id}&doctor_id=${doctorId}">Book</a>
                     </div>
                 </c:forEach>
