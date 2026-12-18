@@ -9,13 +9,10 @@ The system is one Java JSP web app (the user interface and API gateway) and five
 ## Team
 
 - Belal Alaa El-Shabrawy, 20230096
-- Mohammed Ismail, TODO: student ID
-- Yousef Elhady, TODO: student ID
-- Mohamed Yousry, TODO: student ID
-- Abdulrahman Alrashi, TODO: student ID
-- TODO: name (GitHub Tony-Devv, commits as "Mindlessdev"), TODO: student ID
-
-## Who owns what
+- Mohammed Ismail, 20231135
+- Yousef Elhady, 20230486
+- Mohamed Yousry, 20230366
+- Abdulrahman Alrashi, 20230768
 
 Taken from the commit history.
 
