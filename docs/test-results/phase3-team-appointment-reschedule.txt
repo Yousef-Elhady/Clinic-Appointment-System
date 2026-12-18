@@ -1,0 +1,206 @@
+newman
+
+MediBook-31 - Appointment F2 Reschedule (Member 3)
+
+Folder 1 - Setup
+Sub-folder Register test patient (GOLD) (201)
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 349B, 1103ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+
+Sub-folder Get free slots of doctor 1 (200)
+  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 693B, 38ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  at least 3 free slots (reload sample_data.sql if not)
+
+Sub-folder Get a free slot of doctor 2 (200)
+  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 693B, 24ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+
+Sub-folder Book appointment A on slot A (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 763ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+Sub-folder Book appointment X on slot C (201) - occupies slot C
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 466ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+Sub-folder Invoice of A before reschedule (200)
+  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 342B, 21ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+
+Folder 2 - Reschedule: success
+Sub-folder PUT reschedule A to slot B - same doctor (200)
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [200 OK, 432B, 386ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot_id is the new slot, status still CONFIRMED
+  Pass  notification SENT
+  Pass  old_slot_id is slot A
+
+Sub-folder Old slot A is AVAILABLE again (200)
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 20ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot A AVAILABLE
+
+Sub-folder New slot B is BOOKED (200)
+  GET http://127.0.0.1:5002/api/slots/3 [200 OK, 279B, 22ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot B BOOKED
+
+Sub-folder GET appointment A shows the new slot_id (200)
+  GET http://127.0.0.1:5001/api/appointments/1 [200 OK, 294B, 21ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot_id == slot B
+
+Sub-folder Invoice of A is unchanged (200)
+  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 342B, 20ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  invoice identical to the one before
+
+Sub-folder Notification log has 2 RESCHEDULED rows (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 1.79kB, 21ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_log has exactly 2 RESCHEDULED rows (EMAIL + SMS) for this appointment
+
+Folder 3 - Reschedule: error cases
+Sub-folder Unknown appointment -> 404 NOT_FOUND
+  PUT http://127.0.0.1:5001/api/appointments/999999/reschedule [404 NOT FOUND, 264B, 25ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 404
+  Pass  Error body is {error:{code,message}} with code NOT_FOUND
+
+Sub-folder Unknown new slot -> 404 NOT_FOUND
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [404 NOT FOUND, 257B, 41ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 404
+  Pass  Error body is {error:{code,message}} with code NOT_FOUND
+
+Sub-folder Slot of a different doctor -> 400 VALIDATION_ERROR
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [400 BAD REQUEST, 349B, 41ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Other doctor's slot was NOT reserved (200)
+  GET http://127.0.0.1:5002/api/slots/8 [200 OK, 282B, 19ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  still AVAILABLE
+
+Sub-folder Slot already booked by X -> 409 SLOT_NOT_AVAILABLE
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [409 CONFLICT, 268B, 62ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 409
+  Pass  Error body is {error:{code,message}} with code SLOT_NOT_AVAILABLE
+
+Sub-folder After the 409, A is unchanged: still on slot B (200)
+  GET http://127.0.0.1:5001/api/appointments/1 [200 OK, 294B, 19ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot_id == slot B
+
+Sub-folder Same slot it already holds -> 409 SLOT_NOT_AVAILABLE
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [409 CONFLICT, 268B, 89ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 409
+  Pass  Error body is {error:{code,message}} with code SLOT_NOT_AVAILABLE
+
+Sub-folder Missing new_slot_id -> 400 VALIDATION_ERROR
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [400 BAD REQUEST, 284B, 13ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder new_slot_id is a string -> 400 VALIDATION_ERROR
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [400 BAD REQUEST, 284B, 12ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder new_slot_id is 0 -> 400 VALIDATION_ERROR
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [400 BAD REQUEST, 284B, 18ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Body is not JSON -> 400 VALIDATION_ERROR
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [400 BAD REQUEST, 280B, 17ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Cancel X (200) - prepares a non-CONFIRMED appointment
+  PUT http://127.0.0.1:5001/api/appointments/2/cancel [200 OK, 320B, 400ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  CANCELLED
+
+Sub-folder Reschedule CANCELLED appointment -> 409 INVALID_STATUS
+  PUT http://127.0.0.1:5001/api/appointments/2/reschedule [409 CONFLICT, 288B, 23ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 409
+  Pass  Error body is {error:{code,message}} with code INVALID_STATUS
+
+Sub-folder Slot A was not touched by that failure (200)
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 25ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot A AVAILABLE
+
+Sub-folder Complete A (200) - prepares a COMPLETED appointment
+  PUT http://127.0.0.1:5001/api/appointments/1/complete [200 OK, 320B, 303ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  COMPLETED
+
+Sub-folder Reschedule COMPLETED appointment -> 409 INVALID_STATUS
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [409 CONFLICT, 288B, 8ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 409
+  Pass  Error body is {error:{code,message}} with code INVALID_STATUS
+
+Folder 4 - Cancelled slot can be booked again (evidence)
+Sub-folder Slot C is AVAILABLE after X was cancelled (200)
+  GET http://127.0.0.1:5002/api/slots/2 [200 OK, 282B, 12ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  slot C AVAILABLE
+
+Sub-folder Book the SAME slot C again (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 566ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                 30 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                 30 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                 89 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 7.2s                                          |
+---------------------------------------------------------------------
+| total data received: 6.88kB (approx)                              |
+---------------------------------------------------------------------
+| average response time: 153ms [min: 8ms, max: 1103ms, s.d.: 261ms] |
+---------------------------------------------------------------------

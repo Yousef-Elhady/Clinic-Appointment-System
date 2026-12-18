@@ -1,0 +1,95 @@
+newman
+
+MediBook - Appointment Service Phase 3 (5001)
+
+Folder 1 - Setup
+Sub-folder Register patient for Phase 3 (201)
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 357B, 1370ms]
+  Pass  Status is 201
+
+Sub-folder Get free slot for doctor 1 (200)
+  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 693B, 28ms]
+  Pass  Status is 200
+
+Sub-folder Book appointment A (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 686ms]
+  Pass  Status is 201
+
+Folder 2 - Cancel appointment
+Sub-folder Cancel - unknown appointment (404)
+  PUT http://127.0.0.1:5001/api/appointments/1999999999/cancel [404 NOT FOUND, 268B, 25ms]
+  Pass  Status is 404
+
+Sub-folder Cancel appointment A (200)
+  PUT http://127.0.0.1:5001/api/appointments/1/cancel [200 OK, 331B, 537ms]
+  Pass  Status is 200
+
+Sub-folder Cancel again - invalid status (409)
+  PUT http://127.0.0.1:5001/api/appointments/1/cancel [409 CONFLICT, 286B, 12ms]
+  Pass  Status is 409
+
+Sub-folder Cancelled slot is AVAILABLE again (200)
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 12ms]
+  Pass  Status is 200
+
+Sub-folder Book cancelled slot again (201) - evidence
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 397ms]
+  Pass  Status is 201
+
+Folder 3 - Complete appointment
+Sub-folder Book appointment B for complete test (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 428ms]
+  Pass  Status is 201
+
+Sub-folder Complete - unknown appointment (404)
+  PUT http://127.0.0.1:5001/api/appointments/1999999999/complete [404 NOT FOUND, 268B, 20ms]
+  Pass  Status is 404
+
+Sub-folder Complete appointment B (200)
+  PUT http://127.0.0.1:5001/api/appointments/3/complete [200 OK, 333B, 262ms]
+  Pass  Status is 200
+
+Sub-folder Complete again - invalid status (409)
+  PUT http://127.0.0.1:5001/api/appointments/3/complete [409 CONFLICT, 286B, 15ms]
+  Pass  Status is 409
+
+Sub-folder Patient visits incremented (200)
+  GET http://127.0.0.1:5004/api/patients/1 [200 OK, 352B, 19ms]
+  Pass  Status is 200
+
+Folder 4 - Doctor dashboard query (F1)
+Sub-folder Dashboard - missing doctor_id/date (400)
+  GET http://127.0.0.1:5001/api/appointments?date=2026-12-27 [400 BAD REQUEST, 266B, 10ms]
+  Pass  Status is 400
+
+Sub-folder Dashboard - invalid date (400)
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=not-a-date [400 BAD REQUEST, 279B, 53ms]
+  Pass  Status is 400
+
+Sub-folder Dashboard - doctor not found (404)
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=999999&date=2026-12-27 [404 NOT FOUND, 259B, 42ms]
+  Pass  Status is 404
+
+Sub-folder Dashboard - doctor 1 appointments for booked slot date (200)
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=2026-12-27 [200 OK, 743B, 165ms]
+  Pass  Status is 200
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  17 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  17 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  17 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 5.7s                                           |
+----------------------------------------------------------------------
+| total data received: 3.69kB (approx)                               |
+----------------------------------------------------------------------
+| average response time: 240ms [min: 10ms, max: 1370ms, s.d.: 351ms] |
+----------------------------------------------------------------------

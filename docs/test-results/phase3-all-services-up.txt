@@ -4,65 +4,65 @@ medibook-31
 
 Folder 01 Health checks
 Sub-folder Appointment health
-  GET http://127.0.0.1:5001/health [200 OK, 214B, 42ms]
+  GET http://127.0.0.1:5001/health [200 OK, 214B, 196ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Body is {"service": "appointment", "status": "UP"}
 
 Sub-folder Doctor & Schedule health
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 4ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 18ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Body is {"service": "doctor", "status": "UP"}
 
 Sub-folder Billing health
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 4ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 17ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Body is {"service": "billing", "status": "UP"}
 
 Sub-folder Patient health
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 5ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 13ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Body is {"service": "patient", "status": "UP"}
 
 Sub-folder Notification health
-  GET http://127.0.0.1:5005/health [200 OK, 215B, 7ms]
+  GET http://127.0.0.1:5005/health [200 OK, 215B, 16ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Body is {"service": "notification", "status": "UP"}
 
 Folder 02 Doctor & Schedule
 Sub-folder List doctors
-  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 31ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  At least the 5 sample doctors
   Pass  Every doctor has doctor_id, name, specialty, consultation_fee, room
 
 Sub-folder Filter doctors by specialty ENT
-  GET http://127.0.0.1:5002/api/doctors?specialty=ENT [200 OK, 303B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors?specialty=ENT [200 OK, 303B, 99ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Only ENT doctors are returned
   Pass  Dr. Hany Fawzy is in the list
 
 Sub-folder Get doctor 1
-  GET http://127.0.0.1:5002/api/doctors/1 [200 OK, 293B, 7ms]
+  GET http://127.0.0.1:5002/api/doctors/1 [200 OK, 293B, 27ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 1 is Dr. Mona Khaled, Cardiology, 600.00, room A-101
 
 Sub-folder Get doctor - not found
-  GET http://127.0.0.1:5002/api/doctors/999999 [404 NOT FOUND, 259B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors/999999 [404 NOT FOUND, 259B, 24ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Doctor 1 available slots (saves slot A for booking)
-  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 693B, 7ms]
+  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 693B, 123ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 1 still has an AVAILABLE slot (reload sample_data.sql if not)
@@ -71,78 +71,78 @@ Sub-folder Doctor 1 available slots (saves slot A for booking)
   Pass  Sorted by date and time
 
 Sub-folder Doctor 1 slots on 2026-12-27
-  GET http://127.0.0.1:5002/api/doctors/1/slots?date=2026-12-27 [200 OK, 431B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors/1/slots?date=2026-12-27 [200 OK, 431B, 79ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Every slot is on 2026-12-27
 
 Sub-folder Doctor slots - bad date format
-  GET http://127.0.0.1:5002/api/doctors/1/slots?date=27-12-2026 [400 BAD REQUEST, 279B, 4ms]
+  GET http://127.0.0.1:5002/api/doctors/1/slots?date=27-12-2026 [400 BAD REQUEST, 279B, 14ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Doctor slots - doctor not found
-  GET http://127.0.0.1:5002/api/doctors/999999/slots [404 NOT FOUND, 259B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors/999999/slots [404 NOT FOUND, 259B, 92ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Doctor 2 available slots (saves slot B for booking)
-  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 693B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 693B, 22ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 2 still has an AVAILABLE slot (reload sample_data.sql if not)
 
 Sub-folder Doctor 5 available slots (saves a spare slot)
-  GET http://127.0.0.1:5002/api/doctors/5/slots [200 OK, 697B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors/5/slots [200 OK, 697B, 23ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 5 still has an AVAILABLE slot (reload sample_data.sql if not)
 
 Sub-folder Get slot
-  GET http://127.0.0.1:5002/api/slots/17 [200 OK, 283B, 7ms]
+  GET http://127.0.0.1:5002/api/slots/17 [200 OK, 283B, 22ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Slot JSON has slot_id, doctor_id, slot_date, start_time, status
 
 Sub-folder Get slot - not found
-  GET http://127.0.0.1:5002/api/slots/999999 [404 NOT FOUND, 257B, 68ms]
+  GET http://127.0.0.1:5002/api/slots/999999 [404 NOT FOUND, 257B, 18ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Reserve slot
-  PUT http://127.0.0.1:5002/api/slots/17/reserve [200 OK, 280B, 336ms]
+  PUT http://127.0.0.1:5002/api/slots/17/reserve [200 OK, 280B, 1641ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Slot becomes BOOKED
 
 Sub-folder Reserve slot again - already booked
-  PUT http://127.0.0.1:5002/api/slots/17/reserve [409 CONFLICT, 269B, 7ms]
+  PUT http://127.0.0.1:5002/api/slots/17/reserve [409 CONFLICT, 269B, 23ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is SLOT_NOT_AVAILABLE
 
 Sub-folder Release slot
-  PUT http://127.0.0.1:5002/api/slots/17/release [200 OK, 283B, 51ms]
+  PUT http://127.0.0.1:5002/api/slots/17/release [200 OK, 283B, 74ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Slot becomes AVAILABLE again
 
 Sub-folder Release slot again - not booked
-  PUT http://127.0.0.1:5002/api/slots/17/release [409 CONFLICT, 261B, 6ms]
+  PUT http://127.0.0.1:5002/api/slots/17/release [409 CONFLICT, 261B, 26ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Reserve slot - not found
-  PUT http://127.0.0.1:5002/api/slots/999999/reserve [404 NOT FOUND, 257B, 6ms]
+  PUT http://127.0.0.1:5002/api/slots/999999/reserve [404 NOT FOUND, 257B, 21ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -150,7 +150,7 @@ Sub-folder Reserve slot - not found
 
 Folder 03 Patient
 Sub-folder Register Ahmed - no insurance
-  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 347B, 209ms]
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 347B, 663ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  password_hash is never returned
@@ -158,7 +158,7 @@ Sub-folder Register Ahmed - no insurance
   Pass  insurance_plan_code is null and completed_visits is 0
 
 Sub-folder Register Youssef - BASIC
-  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 351B, 400ms]
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 351B, 844ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  password_hash is never returned
@@ -166,7 +166,7 @@ Sub-folder Register Youssef - BASIC
   Pass  insurance_plan_code is BASIC and completed_visits is 0
 
 Sub-folder Register Sara - GOLD
-  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 348B, 421ms]
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 348B, 467ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  password_hash is never returned
@@ -174,7 +174,7 @@ Sub-folder Register Sara - GOLD
   Pass  insurance_plan_code is GOLD and completed_visits is 0
 
 Sub-folder Register Mariam - GOLD, used for the loyalty test
-  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 350B, 287ms]
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 350B, 440ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  password_hash is never returned
@@ -182,81 +182,81 @@ Sub-folder Register Mariam - GOLD, used for the loyalty test
   Pass  insurance_plan_code is GOLD and completed_visits is 0
 
 Sub-folder Register - email already exists
-  POST http://127.0.0.1:5004/api/patients/register [409 CONFLICT, 306B, 142ms]
+  POST http://127.0.0.1:5004/api/patients/register [409 CONFLICT, 306B, 473ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is EMAIL_EXISTS
 
 Sub-folder Register - invalid fields
-  POST http://127.0.0.1:5004/api/patients/register [400 BAD REQUEST, 394B, 5ms]
+  POST http://127.0.0.1:5004/api/patients/register [400 BAD REQUEST, 394B, 14ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Register - unknown insurance plan
-  POST http://127.0.0.1:5004/api/patients/register [400 BAD REQUEST, 284B, 9ms]
+  POST http://127.0.0.1:5004/api/patients/register [400 BAD REQUEST, 284B, 48ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Login
-  POST http://127.0.0.1:5004/api/patients/login [200 OK, 213B, 180ms]
+  POST http://127.0.0.1:5004/api/patients/login [200 OK, 213B, 566ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  password_hash is never returned
   Pass  Returns patient_id and name of Sara
 
 Sub-folder Login - wrong password
-  POST http://127.0.0.1:5004/api/patients/login [401 UNAUTHORIZED, 272B, 162ms]
+  POST http://127.0.0.1:5004/api/patients/login [401 UNAUTHORIZED, 272B, 342ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 401
   Pass  error.code is INVALID_CREDENTIALS
 
 Sub-folder Login - missing password
-  POST http://127.0.0.1:5004/api/patients/login [400 BAD REQUEST, 277B, 6ms]
+  POST http://127.0.0.1:5004/api/patients/login [400 BAD REQUEST, 277B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Get patient profile
-  GET http://127.0.0.1:5004/api/patients/3 [200 OK, 343B, 6ms]
+  GET http://127.0.0.1:5004/api/patients/3 [200 OK, 343B, 18ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  password_hash is never returned
   Pass  Profile of Sara on GOLD
 
 Sub-folder Get patient - not found
-  GET http://127.0.0.1:5004/api/patients/999999 [404 NOT FOUND, 260B, 7ms]
+  GET http://127.0.0.1:5004/api/patients/999999 [404 NOT FOUND, 260B, 21ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Add completed visit 1 (loyal patient)
-  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 175ms]
+  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 71ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 1
 
 Sub-folder Add completed visit 2 (loyal patient)
-  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 151ms]
+  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 51ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 2
 
 Sub-folder Add completed visit 3 (loyal patient)
-  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 237ms]
+  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 86ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 3
 
 Sub-folder Add completed visit - patient not found
-  PUT http://127.0.0.1:5004/api/patients/999999/visits [404 NOT FOUND, 260B, 7ms]
+  PUT http://127.0.0.1:5004/api/patients/999999/visits [404 NOT FOUND, 260B, 23ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -264,25 +264,25 @@ Sub-folder Add completed visit - patient not found
 
 Folder 04 Billing - insurance plans
 Sub-folder Get plan BASIC
-  GET http://127.0.0.1:5003/api/billing/plans/BASIC [200 OK, 259B, 8ms]
+  GET http://127.0.0.1:5003/api/billing/plans/BASIC [200 OK, 259B, 24ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  BASIC: Basic Health, 50% up to 200.00 EGP
 
 Sub-folder Get plan GOLD
-  GET http://127.0.0.1:5003/api/billing/plans/GOLD [200 OK, 255B, 5ms]
+  GET http://127.0.0.1:5003/api/billing/plans/GOLD [200 OK, 255B, 27ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  GOLD: Gold Care, 80% up to 500.00 EGP
 
 Sub-folder Get plan STAFF
-  GET http://127.0.0.1:5003/api/billing/plans/STAFF [200 OK, 264B, 7ms]
+  GET http://127.0.0.1:5003/api/billing/plans/STAFF [200 OK, 264B, 11ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  STAFF: University Staff, 100% up to 300.00 EGP
 
 Sub-folder Get plan - not found
-  GET http://127.0.0.1:5003/api/billing/plans/PLATINUM [404 NOT FOUND, 240B, 7ms]
+  GET http://127.0.0.1:5003/api/billing/plans/PLATINUM [404 NOT FOUND, 240B, 26ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -290,7 +290,7 @@ Sub-folder Get plan - not found
 
 Folder 05 Billing - quote
 Sub-folder Quote - no insurance, Dr. Mona Khaled 600.00
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 324B, 39ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 324B, 110ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -303,7 +303,7 @@ Sub-folder Quote - no insurance, Dr. Mona Khaled 600.00
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Quote - BASIC, Dr. Hany Fawzy 350.00 (50%)
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 34ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 112ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -316,7 +316,7 @@ Sub-folder Quote - BASIC, Dr. Hany Fawzy 350.00 (50%)
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Quote - BASIC, Dr. Mona Khaled 600.00 (capped at 200.00)
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 34ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 63ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -329,7 +329,7 @@ Sub-folder Quote - BASIC, Dr. Mona Khaled 600.00 (capped at 200.00)
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Quote - GOLD, Dr. Mona Khaled 600.00 (80%)
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 328B, 16ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 328B, 57ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -342,7 +342,7 @@ Sub-folder Quote - GOLD, Dr. Mona Khaled 600.00 (80%)
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Quote - GOLD with 3 visits, below threshold 4: no discount
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 328B, 38ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 328B, 47ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -355,13 +355,13 @@ Sub-folder Quote - GOLD with 3 visits, below threshold 4: no discount
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Add completed visit 4 (loyal patient)
-  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 392ms]
+  PUT http://127.0.0.1:5004/api/patients/4/visits [200 OK, 345B, 39ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 4
 
 Sub-folder Quote - GOLD with 4 visits, threshold 4 reached: 10% discount
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 40ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 329B, 30ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -374,42 +374,42 @@ Sub-folder Quote - GOLD with 4 visits, threshold 4 reached: 10% discount
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Quote - missing doctor_id
-  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 5ms]
+  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Quote - patient_id is not a number
-  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 4ms]
+  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Quote - patient_id is 0
-  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 3ms]
+  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 276B, 14ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Quote - body is not JSON
-  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 250B, 3ms]
+  POST http://127.0.0.1:5003/api/billing/quote [400 BAD REQUEST, 250B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Quote - patient not found
-  POST http://127.0.0.1:5003/api/billing/quote [404 NOT FOUND, 246B, 37ms]
+  POST http://127.0.0.1:5003/api/billing/quote [404 NOT FOUND, 246B, 62ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Quote - doctor not found
-  POST http://127.0.0.1:5003/api/billing/quote [404 NOT FOUND, 246B, 24ms]
+  POST http://127.0.0.1:5003/api/billing/quote [404 NOT FOUND, 246B, 53ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -417,7 +417,7 @@ Sub-folder Quote - doctor not found
 
 Folder 06 Billing - invoices
 Sub-folder Create invoice - Youssef (BASIC), Dr. Hany Fawzy
-  POST http://127.0.0.1:5003/api/billing/invoices [201 CREATED, 355B, 368ms]
+  POST http://127.0.0.1:5003/api/billing/invoices [201 CREATED, 355B, 154ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  Invoice has all fields
@@ -425,53 +425,53 @@ Sub-folder Create invoice - Youssef (BASIC), Dr. Hany Fawzy
   Pass  status is ISSUED
 
 Sub-folder Create invoice - duplicate for the same appointment
-  POST http://127.0.0.1:5003/api/billing/invoices [409 CONFLICT, 266B, 186ms]
+  POST http://127.0.0.1:5003/api/billing/invoices [409 CONFLICT, 266B, 143ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
 
 Sub-folder Create invoice - missing appointment_id
-  POST http://127.0.0.1:5003/api/billing/invoices [400 BAD REQUEST, 292B, 4ms]
+  POST http://127.0.0.1:5003/api/billing/invoices [400 BAD REQUEST, 292B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Create invoice - patient not found
-  POST http://127.0.0.1:5003/api/billing/invoices [404 NOT FOUND, 246B, 36ms]
+  POST http://127.0.0.1:5003/api/billing/invoices [404 NOT FOUND, 246B, 62ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Get invoice
-  GET http://127.0.0.1:5003/api/billing/invoices/923837979 [200 OK, 350B, 6ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/906974354 [200 OK, 350B, 18ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Invoice for this appointment, total 226.00, ISSUED
 
 Sub-folder Get invoice - not found
-  GET http://127.0.0.1:5003/api/billing/invoices/1999999999 [404 NOT FOUND, 233B, 6ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/1999999999 [404 NOT FOUND, 233B, 20ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Cancel invoice
-  PUT http://127.0.0.1:5003/api/billing/invoices/923837979/cancel [200 OK, 353B, 195ms]
+  PUT http://127.0.0.1:5003/api/billing/invoices/906974354/cancel [200 OK, 353B, 62ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  status becomes CANCELLED
 
 Sub-folder Cancel invoice again - already cancelled
-  PUT http://127.0.0.1:5003/api/billing/invoices/923837979/cancel [409 CONFLICT, 259B, 7ms]
+  PUT http://127.0.0.1:5003/api/billing/invoices/906974354/cancel [409 CONFLICT, 259B, 21ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Cancel invoice - not found
-  PUT http://127.0.0.1:5003/api/billing/invoices/1999999999/cancel [404 NOT FOUND, 233B, 5ms]
+  PUT http://127.0.0.1:5003/api/billing/invoices/1999999999/cancel [404 NOT FOUND, 233B, 25ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -479,60 +479,60 @@ Sub-folder Cancel invoice - not found
 
 Folder 07 Appointment - book
 Sub-folder Book - missing reason
-  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 263B, 5ms]
+  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 263B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Book - patient_id is not a number
-  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 305B, 3ms]
+  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 305B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Book - slot_id is negative
-  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 305B, 4ms]
+  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 305B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Book - body is not JSON
-  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 280B, 3ms]
+  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 280B, 10ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Book - patient not found
-  POST http://127.0.0.1:5001/api/appointments/book [404 NOT FOUND, 260B, 15ms]
+  POST http://127.0.0.1:5001/api/appointments/book [404 NOT FOUND, 260B, 52ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
-  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 7ms]
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 19ms]
   Pass  Slot 4 is still AVAILABLE (nothing was reserved)
 
 Sub-folder Book - slot not found
-  POST http://127.0.0.1:5001/api/appointments/book [404 NOT FOUND, 257B, 42ms]
+  POST http://127.0.0.1:5001/api/appointments/book [404 NOT FOUND, 257B, 81ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Book - slot belongs to another doctor
-  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 280B, 47ms]
+  POST http://127.0.0.1:5001/api/appointments/book [400 BAD REQUEST, 280B, 72ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
-  GET http://127.0.0.1:5002/api/slots/8 [200 OK, 282B, 8ms]
+  GET http://127.0.0.1:5002/api/slots/8 [200 OK, 282B, 21ms]
   Pass  Slot 8 is still AVAILABLE (nothing was reserved)
 
 Sub-folder Book - Sara (GOLD) with Dr. Mona Khaled
-  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 803ms]
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 526B, 1118ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  appointment_id is a positive integer and status is CONFIRMED
@@ -542,26 +542,26 @@ Sub-folder Book - Sara (GOLD) with Dr. Mona Khaled
   Pass  notification is SENT
 
 Sub-folder Booked slot is now BOOKED
-  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 279B, 174ms]
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 279B, 16ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Slot A status is BOOKED
 
 Sub-folder Invoice was created for the booking
-  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 342B, 6ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 342B, 18ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  ISSUED invoice for Sara, 600.00 - 480.00 + 51.00 = 171.00
 
 Sub-folder Book - same slot again
-  POST http://127.0.0.1:5001/api/appointments/book [409 CONFLICT, 268B, 23ms]
+  POST http://127.0.0.1:5001/api/appointments/book [409 CONFLICT, 268B, 83ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is SLOT_NOT_AVAILABLE
 
 Sub-folder Book - Sara (GOLD) with Dr. Hany Fawzy
-  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 525B, 2.2s]
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 525B, 695ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  appointment_id is a positive integer and status is CONFIRMED
@@ -572,20 +572,20 @@ Sub-folder Book - Sara (GOLD) with Dr. Hany Fawzy
 
 Folder 08 Appointment - read
 Sub-folder Get appointment
-  GET http://127.0.0.1:5001/api/appointments/1 [200 OK, 302B, 8ms]
+  GET http://127.0.0.1:5001/api/appointments/1 [200 OK, 302B, 21ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Appointment A: Sara, doctor 1, slot A, CONFIRMED
 
 Sub-folder Get appointment - not found
-  GET http://127.0.0.1:5001/api/appointments/1999999999 [404 NOT FOUND, 268B, 8ms]
+  GET http://127.0.0.1:5001/api/appointments/1999999999 [404 NOT FOUND, 268B, 21ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder List appointments of a patient
-  GET http://127.0.0.1:5001/api/appointments?patient_id=3 [200 OK, 475B, 7ms]
+  GET http://127.0.0.1:5001/api/appointments?patient_id=3 [200 OK, 475B, 19ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Only Sara's appointments
@@ -594,20 +594,20 @@ Sub-folder List appointments of a patient
   Pass  Whole list is newest first
 
 Sub-folder List appointments - patient with none
-  GET http://127.0.0.1:5001/api/appointments?patient_id=2 [200 OK, 167B, 6ms]
+  GET http://127.0.0.1:5001/api/appointments?patient_id=2 [200 OK, 167B, 21ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Empty list
 
 Sub-folder List appointments - missing patient_id
-  GET http://127.0.0.1:5001/api/appointments [400 BAD REQUEST, 267B, 5ms]
+  GET http://127.0.0.1:5001/api/appointments [400 BAD REQUEST, 267B, 15ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder List appointments - patient_id is not a number
-  GET http://127.0.0.1:5001/api/appointments?patient_id=abc [400 BAD REQUEST, 283B, 3ms]
+  GET http://127.0.0.1:5001/api/appointments?patient_id=abc [400 BAD REQUEST, 283B, 22ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
@@ -615,7 +615,7 @@ Sub-folder List appointments - patient_id is not a number
 
 Folder 09 Notification
 Sub-folder History after booking (2 rows per send)
-  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 1.26kB, 6ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 1.26kB, 24ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Booking logged exactly 2 rows: one EMAIL and one SMS
@@ -624,25 +624,25 @@ Sub-folder History after booking (2 rows per send)
   Pass  EMAIL: Sara, Dr. Mona Khaled, room A-101, date, time, 171.00 EGP
 
 Sub-folder Send CONFIRMED
-  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 151ms]
+  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 204ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  Body is {"logged": 2}
 
 Sub-folder Send CANCELLED
-  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 117ms]
+  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 178ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  Body is {"logged": 2}
 
 Sub-folder Send COMPLETED
-  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 154ms]
+  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 201ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  Body is {"logged": 2}
 
 Sub-folder History after the sends
-  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 2.83kB, 6ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 2.83kB, 21ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Appointment A now has 4 rows (2 sends)
@@ -652,49 +652,49 @@ Sub-folder History after the sends
   Pass  Newest first
 
 Sub-folder Send - unknown type
-  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 305B, 4ms]
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 305B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Send - missing type
-  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 305B, 4ms]
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 305B, 10ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Send - missing appointment_id
-  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 287B, 3ms]
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 287B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Send - body is not JSON
-  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 287B, 3ms]
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 280B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Send - appointment not found
-  POST http://127.0.0.1:5005/api/notifications/send [404 NOT FOUND, 268B, 23ms]
+  POST http://127.0.0.1:5005/api/notifications/send [404 NOT FOUND, 268B, 48ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder History - missing patient_id
-  GET http://127.0.0.1:5005/api/notifications [400 BAD REQUEST, 299B, 4ms]
+  GET http://127.0.0.1:5005/api/notifications [400 BAD REQUEST, 299B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder History - patient_id is not a number
-  GET http://127.0.0.1:5005/api/notifications?patient_id=abc [400 BAD REQUEST, 299B, 4ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=abc [400 BAD REQUEST, 299B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
@@ -702,45 +702,45 @@ Sub-folder History - patient_id is not a number
 
 Folder 10 Appointment - cancel and complete
 Sub-folder Cancel appointment A
-  PUT http://127.0.0.1:5001/api/appointments/1/cancel [200 OK, 328B, 712ms]
+  PUT http://127.0.0.1:5001/api/appointments/1/cancel [200 OK, 328B, 440ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Returns appointment A with status CANCELLED
 
 Sub-folder Cancelled slot is AVAILABLE again
-  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 6ms]
+  GET http://127.0.0.1:5002/api/slots/4 [200 OK, 282B, 20ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Slot A status is AVAILABLE
 
 Sub-folder Invoice of the cancelled appointment is CANCELLED
-  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 345B, 6ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/1 [200 OK, 345B, 17ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Invoice status is CANCELLED
 
 Sub-folder CANCELLED notification was logged
-  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 3.34kB, 6ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 3.34kB, 24ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  2 CANCELLED rows for appointment A: one EMAIL, one SMS
 
 Sub-folder Cancel again - already cancelled
-  PUT http://127.0.0.1:5001/api/appointments/1/cancel [409 CONFLICT, 286B, 7ms]
+  PUT http://127.0.0.1:5001/api/appointments/1/cancel [409 CONFLICT, 286B, 21ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Complete a cancelled appointment
-  PUT http://127.0.0.1:5001/api/appointments/1/complete [409 CONFLICT, 286B, 5ms]
+  PUT http://127.0.0.1:5001/api/appointments/1/complete [409 CONFLICT, 286B, 20ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Book the freed slot again - Ahmed (no insurance)
-  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 524B, 2.7s]
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 524B, 560ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  appointment_id is a positive integer and status is CONFIRMED
@@ -750,52 +750,52 @@ Sub-folder Book the freed slot again - Ahmed (no insurance)
   Pass  notification is SENT
 
 Sub-folder Complete appointment B
-  PUT http://127.0.0.1:5001/api/appointments/2/complete [200 OK, 328B, 2.3s]
+  PUT http://127.0.0.1:5001/api/appointments/2/complete [200 OK, 328B, 444ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Returns appointment B with status COMPLETED
 
 Sub-folder Completing B added a visit for Sara
-  GET http://127.0.0.1:5004/api/patients/3 [200 OK, 343B, 7ms]
+  GET http://127.0.0.1:5004/api/patients/3 [200 OK, 343B, 23ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits went from 0 to 1
 
 Sub-folder Invoice of the completed appointment stays ISSUED
-  GET http://127.0.0.1:5003/api/billing/invoices/2 [200 OK, 342B, 6ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/2 [200 OK, 342B, 20ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Invoice is still ISSUED with total 121.00
 
 Sub-folder COMPLETED notification was logged
-  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 3.85kB, 7ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=3 [200 OK, 3.85kB, 29ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  2 more COMPLETED rows for appointment B (4 in total)
 
 Sub-folder Complete again - already completed
-  PUT http://127.0.0.1:5001/api/appointments/2/complete [409 CONFLICT, 286B, 5ms]
+  PUT http://127.0.0.1:5001/api/appointments/2/complete [409 CONFLICT, 286B, 17ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Cancel a completed appointment
-  PUT http://127.0.0.1:5001/api/appointments/2/cancel [409 CONFLICT, 286B, 5ms]
+  PUT http://127.0.0.1:5001/api/appointments/2/cancel [409 CONFLICT, 286B, 22ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 409
   Pass  error.code is INVALID_STATUS
 
 Sub-folder Cancel - appointment not found
-  PUT http://127.0.0.1:5001/api/appointments/1999999999/cancel [404 NOT FOUND, 268B, 6ms]
+  PUT http://127.0.0.1:5001/api/appointments/1999999999/cancel [404 NOT FOUND, 268B, 77ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Complete - appointment not found
-  PUT http://127.0.0.1:5001/api/appointments/1999999999/complete [404 NOT FOUND, 268B, 5ms]
+  PUT http://127.0.0.1:5001/api/appointments/1999999999/complete [404 NOT FOUND, 268B, 16ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -803,7 +803,7 @@ Sub-folder Complete - appointment not found
 
 Folder 11 Doctor dashboard (F1)
 Sub-folder Dashboard - doctor 1 on slot A's day
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=2026-12-27 [200 OK, 545B, 93ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=2026-12-27 [200 OK, 545B, 259ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Rows have appointment_id, patient_name, slot_date, start_time, status, reason
@@ -812,34 +812,34 @@ Sub-folder Dashboard - doctor 1 on slot A's day
   Pass  If Sara's cancelled appointment is listed, it shows CANCELLED
 
 Sub-folder Dashboard - a day with no appointments
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=2026-12-30 [200 OK, 167B, 54ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=2026-12-30 [200 OK, 167B, 119ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Empty list
 
 Sub-folder Dashboard - missing date
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=1 [400 BAD REQUEST, 261B, 4ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1 [400 BAD REQUEST, 261B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Dashboard - bad date format
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=27-12-2026 [400 BAD REQUEST, 279B, 5ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=1&date=27-12-2026 [400 BAD REQUEST, 279B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Dashboard - doctor_id is not a number
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=abc&date=2026-12-27 [400 BAD REQUEST, 282B, 3ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=abc&date=2026-12-27 [400 BAD REQUEST, 282B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 400
   Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Dashboard - doctor not found
-  GET http://127.0.0.1:5001/api/appointments?doctor_id=999999&date=2026-12-27 [404 NOT FOUND, 259B, 9ms]
+  GET http://127.0.0.1:5001/api/appointments?doctor_id=999999&date=2026-12-27 [404 NOT FOUND, 259B, 119ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -847,7 +847,7 @@ Sub-folder Dashboard - doctor not found
 
 Folder 12 Patient - appointment history
 Sub-folder Patient appointments - Sara
-  GET http://127.0.0.1:5004/api/patients/3/appointments [200 OK, 705B, 11ms]
+  GET http://127.0.0.1:5004/api/patients/3/appointments [200 OK, 705B, 48ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  password_hash is never returned
@@ -856,13 +856,13 @@ Sub-folder Patient appointments - Sara
   Pass  Newest first
 
 Sub-folder Patient appointments - patient with none
-  GET http://127.0.0.1:5004/api/patients/2/appointments [200 OK, 368B, 20ms]
+  GET http://127.0.0.1:5004/api/patients/2/appointments [200 OK, 368B, 63ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  appointments is an empty list
 
 Sub-folder Patient appointments - patient not found
-  GET http://127.0.0.1:5004/api/patients/999999/appointments [404 NOT FOUND, 260B, 6ms]
+  GET http://127.0.0.1:5004/api/patients/999999/appointments [404 NOT FOUND, 260B, 19ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
@@ -870,7 +870,7 @@ Sub-folder Patient appointments - patient not found
 
 Folder 13 Loyalty through completed visits
 Sub-folder Register Karim - no insurance
-  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 348B, 1366ms]
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 348B, 547ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  password_hash is never returned
@@ -878,25 +878,25 @@ Sub-folder Register Karim - no insurance
   Pass  insurance_plan_code is null and completed_visits is 0
 
 Sub-folder Add completed visit 1 (Karim)
-  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 329ms]
+  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 119ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 1
 
 Sub-folder Add completed visit 2 (Karim)
-  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 219ms]
+  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 67ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 2
 
 Sub-folder Add completed visit 3 (Karim)
-  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 427ms]
+  PUT http://127.0.0.1:5004/api/patients/6/visits [200 OK, 343B, 62ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is now 3
 
 Sub-folder Quote - 3 visits, below threshold 4: no discount
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 324B, 29ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 324B, 71ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -909,13 +909,13 @@ Sub-folder Quote - 3 visits, below threshold 4: no discount
   Pass  Money values are numbers with at most 2 decimals
 
 Sub-folder Doctor 3 available slots (saves slot D)
-  GET http://127.0.0.1:5002/api/doctors/3/slots [200 OK, 696B, 7ms]
+  GET http://127.0.0.1:5002/api/doctors/3/slots [200 OK, 696B, 25ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 3 still has an AVAILABLE slot (reload sample_data.sql if not)
 
 Sub-folder Book - Karim with Dr. Salma Adel
-  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 524B, 550ms]
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 524B, 678ms]
   Pass  Response is JSON
   Pass  Status is 201
   Pass  appointment_id is a positive integer and status is CONFIRMED
@@ -925,19 +925,19 @@ Sub-folder Book - Karim with Dr. Salma Adel
   Pass  notification is SENT
 
 Sub-folder Complete Karim's appointment (4th visit)
-  PUT http://127.0.0.1:5001/api/appointments/4/complete [200 OK, 329B, 445ms]
+  PUT http://127.0.0.1:5001/api/appointments/4/complete [200 OK, 329B, 1162ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Status is COMPLETED
 
 Sub-folder Karim now has 4 completed visits
-  GET http://127.0.0.1:5004/api/patients/6 [200 OK, 343B, 9ms]
+  GET http://127.0.0.1:5004/api/patients/6 [200 OK, 343B, 25ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  completed_visits is 4
 
 Sub-folder Quote - 4 visits after complete: 10% discount unlocked
-  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 325B, 42ms]
+  POST http://127.0.0.1:5003/api/billing/quote [200 OK, 325B, 88ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  patient_id and doctor_id are echoed
@@ -951,241 +951,253 @@ Sub-folder Quote - 4 visits after complete: 10% discount unlocked
 
 Folder 14 JSON errors on every service
 Sub-folder Appointment - unknown endpoint
-  GET http://127.0.0.1:5001/api/no-such-endpoint [404 NOT FOUND, 273B, 5ms]
+  GET http://127.0.0.1:5001/api/no-such-endpoint [404 NOT FOUND, 273B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Doctor & Schedule - unknown endpoint
-  GET http://127.0.0.1:5002/api/no-such-endpoint [404 NOT FOUND, 273B, 3ms]
+  GET http://127.0.0.1:5002/api/no-such-endpoint [404 NOT FOUND, 273B, 14ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Billing - unknown endpoint
-  GET http://127.0.0.1:5003/api/no-such-endpoint [404 NOT FOUND, 252B, 5ms]
+  GET http://127.0.0.1:5003/api/no-such-endpoint [404 NOT FOUND, 252B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Patient - unknown endpoint
-  GET http://127.0.0.1:5004/api/no-such-endpoint [404 NOT FOUND, 273B, 5ms]
+  GET http://127.0.0.1:5004/api/no-such-endpoint [404 NOT FOUND, 273B, 11ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Notification - unknown endpoint
-  GET http://127.0.0.1:5005/api/no-such-endpoint [404 NOT FOUND, 372B, 4ms]
+  GET http://127.0.0.1:5005/api/no-such-endpoint [404 NOT FOUND, 273B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 404
   Pass  error.code is NOT_FOUND
 
 Sub-folder Doctor & Schedule - wrong method
-  DELETE http://127.0.0.1:5002/api/doctors/1 [405 METHOD NOT ALLOWED, 294B, 4ms]
+  DELETE http://127.0.0.1:5002/api/doctors/1 [405 METHOD NOT ALLOWED, 294B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Patient - wrong method
-  DELETE http://127.0.0.1:5004/api/patients/1 [405 METHOD NOT ALLOWED, 295B, 3ms]
+  DELETE http://127.0.0.1:5004/api/patients/1 [405 METHOD NOT ALLOWED, 295B, 18ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Billing - wrong method
-  GET http://127.0.0.1:5003/api/billing/quote [405 METHOD NOT ALLOWED, 274B, 4ms]
+  GET http://127.0.0.1:5003/api/billing/quote [405 METHOD NOT ALLOWED, 274B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Appointment - wrong method
-  GET http://127.0.0.1:5001/api/appointments/book [405 METHOD NOT ALLOWED, 299B, 4ms]
+  GET http://127.0.0.1:5001/api/appointments/book [405 METHOD NOT ALLOWED, 299B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Notification - wrong method
-  GET http://127.0.0.1:5005/api/notifications/send [405 METHOD NOT ALLOWED, 303B, 5ms]
+  GET http://127.0.0.1:5005/api/notifications/send [405 METHOD NOT ALLOWED, 303B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Appointment - wrong method on cancel
-  GET http://127.0.0.1:5001/api/appointments/1/cancel [405 METHOD NOT ALLOWED, 303B, 3ms]
+  GET http://127.0.0.1:5001/api/appointments/1/cancel [405 METHOD NOT ALLOWED, 303B, 12ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Sub-folder Appointment - wrong method on complete
-  GET http://127.0.0.1:5001/api/appointments/1/complete [405 METHOD NOT ALLOWED, 305B, 4ms]
+  GET http://127.0.0.1:5001/api/appointments/1/complete [405 METHOD NOT ALLOWED, 305B, 13ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 405
 
 Folder 15 F2 reschedule (bonus)
 Sub-folder Doctor 1 free slot for rescheduling (saves slot R)
-  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 562B, 359ms]
+  GET http://127.0.0.1:5002/api/doctors/1/slots [200 OK, 562B, 26ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 1 still has an AVAILABLE slot (reload sample_data.sql if not)
 
 Sub-folder Reschedule - missing new_slot_id
-  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [404 NOT FOUND, 282B, 78ms]
+  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [400 BAD REQUEST, 284B, 14ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 400
+  Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Reschedule - slot of another doctor
-  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [404 NOT FOUND, 282B, 3ms]
+  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [400 BAD REQUEST, 350B, 65ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 400
+  Pass  error.code is VALIDATION_ERROR
 
 Sub-folder Reserve slot R directly (setup)
-  PUT http://127.0.0.1:5002/api/slots/3/reserve [200 OK, 279B, 120ms]
+  PUT http://127.0.0.1:5002/api/slots/3/reserve [200 OK, 279B, 1734ms]
   Pass  Response is JSON
   Pass  Status is 200
 
 Sub-folder Reschedule - new slot already booked
-  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [404 NOT FOUND, 282B, 3ms]
+  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [409 CONFLICT, 268B, 73ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 409
+  Pass  error.code is SLOT_NOT_AVAILABLE
 
 Sub-folder Release slot R (cleanup)
-  PUT http://127.0.0.1:5002/api/slots/3/release [200 OK, 282B, 889ms]
+  PUT http://127.0.0.1:5002/api/slots/3/release [200 OK, 282B, 37ms]
   Pass  Response is JSON
   Pass  Status is 200
 
 Sub-folder Doctor 2 free slot (saves slot S)
-  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 562B, 18ms]
+  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 562B, 20ms]
   Pass  Response is JSON
   Pass  Status is 200
   Pass  Doctor 2 still has an AVAILABLE slot (reload sample_data.sql if not)
 
 Sub-folder Reschedule - completed appointment
-  PUT http://127.0.0.1:5001/api/appointments/2/reschedule [404 NOT FOUND, 282B, 3ms]
+  PUT http://127.0.0.1:5001/api/appointments/2/reschedule [409 CONFLICT, 288B, 22ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 409
+  Pass  error.code is INVALID_STATUS
 
 Sub-folder Reschedule - appointment not found
-  PUT http://127.0.0.1:5001/api/appointments/1999999999/reschedule [404 NOT FOUND, 291B, 7ms]
+  PUT http://127.0.0.1:5001/api/appointments/1999999999/reschedule [404 NOT FOUND, 268B, 26ms]
   Pass  Response is JSON
   Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 404
+  Pass  error.code is NOT_FOUND
 
 Sub-folder Reschedule Ahmed's appointment to slot R
-  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [404 NOT FOUND, 282B, 4ms]
+  PUT http://127.0.0.1:5001/api/appointments/3/reschedule [200 OK, 440B, 569ms]
   Pass  Response is JSON
-  Pass  Error body is {"error": {"code", "message"}}
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 200
+  GET http://127.0.0.1:5001/api/appointments/3   GET http://127.0.0.1:5002/api/slots/4   GET http://127.0.0.1:5002/api/slots/3 [200 OK, 302B, 29ms]
+  Pass  Appointment C now uses slot R and is still CONFIRMED
+[200 OK, 282B, 37ms]
+  Pass  Old slot A is AVAILABLE again
+[200 OK, 279B, 44ms]
+  Pass  New slot R is BOOKED
 
 Sub-folder Invoice did not change
-  GET http://127.0.0.1:5003/api/billing/invoices/3 [200 OK, 340B, 8ms]
+  GET http://127.0.0.1:5003/api/billing/invoices/3 [200 OK, 340B, 22ms]
   Pass  Response is JSON
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 200
+  Pass  Still ISSUED with total 651.00
 
 Sub-folder RESCHEDULED notification was logged
-  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 717B, 9ms]
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 1.25kB, 21ms]
   Pass  Response is JSON
-  -  [skipped] F2 reschedule is not built (optional bonus)
+  Pass  Status is 200
+  Pass  2 RESCHEDULED rows for appointment C
 
 Folder 16 One service down (manual) / Doctor & Schedule down
 Sub-folder Book
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 9ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 11ms]
 
 Sub-folder Quote
   GET http://127.0.0.1:5002/health [200 OK, 209B, 11ms]
 
 Sub-folder Doctor dashboard
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 14ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 9ms]
 
 Sub-folder Cancel
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 5ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 10ms]
 
 Sub-folder Send notification
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 4ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 11ms]
 
 Sub-folder Patient still answers
-  GET http://127.0.0.1:5002/health [200 OK, 209B, 4ms]
+  GET http://127.0.0.1:5002/health [200 OK, 209B, 11ms]
 
 Folder 16 One service down (manual) / Billing down
 Sub-folder Book (booking is undone)
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 3ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 12ms]
 
 Sub-folder Register with an insurance plan
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 4ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 9ms]
 
 Sub-folder Cancel
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 4ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 11ms]
 
 Sub-folder Send CONFIRMED notification
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 4ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 10ms]
 
 Sub-folder Doctor & Schedule still answers
-  GET http://127.0.0.1:5003/health [200 OK, 201B, 4ms]
+  GET http://127.0.0.1:5003/health [200 OK, 201B, 12ms]
 
 Folder 16 One service down (manual) / Patient down
 Sub-folder Book
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 2ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 10ms]
 
 Sub-folder Quote
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 4ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 11ms]
 
 Sub-folder Complete
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 4ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 12ms]
 
 Sub-folder Doctor dashboard
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 4ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 13ms]
 
 Sub-folder Send notification
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 3ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 11ms]
 
 Sub-folder Doctor & Schedule still answers
-  GET http://127.0.0.1:5004/health [200 OK, 210B, 2ms]
+  GET http://127.0.0.1:5004/health [200 OK, 210B, 10ms]
 
 Folder 16 One service down (manual) / Notification down
 Sub-folder Book still succeeds
-  GET http://127.0.0.1:5005/health [200 OK, 215B, 2ms]
+  GET http://127.0.0.1:5005/health [200 OK, 215B, 11ms]
 
 Sub-folder Invoice exists for that booking
-  GET http://127.0.0.1:5005/health [200 OK, 215B, 4ms]
+  GET http://127.0.0.1:5005/health [200 OK, 215B, 13ms]
 
 Sub-folder Cancel still succeeds
-  GET http://127.0.0.1:5005/health [200 OK, 215B, 4ms]
+  GET http://127.0.0.1:5005/health [200 OK, 215B, 9ms]
 
 Folder 16 One service down (manual) / Appointment down
 Sub-folder Patient appointment history
-  GET http://127.0.0.1:5001/health [200 OK, 214B, 4ms]
+  GET http://127.0.0.1:5001/health [200 OK, 214B, 10ms]
 
 Sub-folder Send notification
-  GET http://127.0.0.1:5001/health [200 OK, 214B, 4ms]
+  GET http://127.0.0.1:5001/health [200 OK, 214B, 9ms]
 
 Sub-folder Billing quote still answers
-  GET http://127.0.0.1:5001/health [200 OK, 214B, 4ms]
+  GET http://127.0.0.1:5001/health [200 OK, 214B, 11ms]
 
--------------------------------------------------------------------
-|                         |          executed |            failed |
---------------------------+-------------------+--------------------
-|              iterations |                 1 |                 0 |
---------------------------+-------------------+--------------------
-|                requests |               177 |                 0 |
---------------------------+-------------------+--------------------
-|            test-scripts |               304 |                 0 |
---------------------------+-------------------+--------------------
-|      prerequest-scripts |                26 |                 0 |
---------------------------+-------------------+--------------------
-|              assertions |               621 |                 0 |
--------------------------------------------------------------------
-| total run duration: 31.1s                                       |
--------------------------------------------------------------------
-| total data received: 34.32kB (approx)                           |
--------------------------------------------------------------------
-| average response time: 110ms [min: 2ms, max: 2.7s, s.d.: 351ms] |
--------------------------------------------------------------------
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                180 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                304 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                 26 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                630 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 39s                                           |
+---------------------------------------------------------------------
+| total data received: 35.31kB (approx)                             |
+---------------------------------------------------------------------
+| average response time: 108ms [min: 9ms, max: 1734ms, s.d.: 249ms] |
+---------------------------------------------------------------------

@@ -1,0 +1,181 @@
+newman
+
+MediBook-31 - Notification Service all types (Member 3)
+
+Folder 1 - Setup
+Sub-folder Register test patient (GOLD) (201)
+  POST http://127.0.0.1:5004/api/patients/register [201 CREATED, 347B, 1034ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+
+Sub-folder Get free slots of doctor 2 (200)
+  GET http://127.0.0.1:5002/api/doctors/2/slots [200 OK, 693B, 27ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  at least 3 free slots
+
+Sub-folder Book appointment N1 (CONFIRMED notification) (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 525B, 613ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+Sub-folder Book appointment N2 (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 525B, 515ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+Sub-folder Book appointment N3 (201)
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 525B, 625ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  CONFIRMED and notification SENT
+
+Folder 2 - CONFIRMED / CANCELLED / COMPLETED / RESCHEDULED end to end
+Sub-folder History: N1 has 2 CONFIRMED rows (EMAIL + SMS) (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 1.8kB, 34ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_log has exactly 2 CONFIRMED rows (EMAIL + SMS) for this appointment
+  Pass  SMS has clinic name, #id and the amount
+
+Sub-folder Cancel N2 via Appointment -> CANCELLED notification SENT (200)
+  PUT http://127.0.0.1:5001/api/appointments/2/cancel [200 OK, 320B, 348ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification SENT
+
+Sub-folder History: N2 has 2 CANCELLED rows (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 2.31kB, 25ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_log has exactly 2 CANCELLED rows (EMAIL + SMS) for this appointment
+  Pass  messages say cancelled
+
+Sub-folder Complete N3 via Appointment -> COMPLETED notification SENT (200)
+  PUT http://127.0.0.1:5001/api/appointments/3/complete [200 OK, 320B, 383ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification SENT
+
+Sub-folder History: N3 has 2 COMPLETED rows (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 2.82kB, 25ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_log has exactly 2 COMPLETED rows (EMAIL + SMS) for this appointment
+  Pass  messages say completed
+
+Sub-folder Reschedule N1 via Appointment -> RESCHEDULED notification SENT (200)
+  PUT http://127.0.0.1:5001/api/appointments/1/reschedule [200 OK, 432B, 441ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification SENT
+
+Sub-folder History: N1 has 2 RESCHEDULED rows (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 3.35kB, 28ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_log has exactly 2 RESCHEDULED rows (EMAIL + SMS) for this appointment
+  Pass  RESCHEDULED SMS carries the new slot time
+
+Sub-folder History is newest first (200)
+  GET http://127.0.0.1:5005/api/notifications?patient_id=1 [200 OK, 3.35kB, 19ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 200
+  Pass  notification_id strictly descending
+  Pass  rows use the column names
+
+Folder 3 - Direct send: success
+Sub-folder POST send CANCELLED directly (201 logged 2)
+  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 150ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  logged is 2
+
+Sub-folder POST send lowercase type is accepted (201 logged 2)
+  POST http://127.0.0.1:5005/api/notifications/send [201 CREATED, 188B, 159ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 201
+  Pass  logged is 2
+
+Folder 4 - Error cases
+Sub-folder Unknown type -> 400 VALIDATION_ERROR
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 305B, 12ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Missing appointment_id -> 400 VALIDATION_ERROR
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 287B, 13ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder appointment_id is a string -> 400 VALIDATION_ERROR
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 287B, 14ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Body is not JSON -> 400 VALIDATION_ERROR
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 280B, 15ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Body is a JSON array -> 400 VALIDATION_ERROR
+  POST http://127.0.0.1:5005/api/notifications/send [400 BAD REQUEST, 280B, 12ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Unknown appointment -> 404 NOT_FOUND
+  POST http://127.0.0.1:5005/api/notifications/send [404 NOT FOUND, 264B, 78ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 404
+  Pass  Error body is {error:{code,message}} with code NOT_FOUND
+
+Sub-folder History without patient_id -> 400 VALIDATION_ERROR
+  GET http://127.0.0.1:5005/api/notifications [400 BAD REQUEST, 299B, 5ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder History with patient_id=abc -> 400 VALIDATION_ERROR
+  GET http://127.0.0.1:5005/api/notifications?patient_id=abc [400 BAD REQUEST, 299B, 10ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 400
+  Pass  Error body is {error:{code,message}} with code VALIDATION_ERROR
+
+Sub-folder Unknown endpoint -> 404 JSON
+  GET http://127.0.0.1:5005/api/nothing [404 NOT FOUND, 263B, 12ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 404
+  Pass  Error body is {error:{code,message}} with code NOT_FOUND
+
+Sub-folder Wrong method -> 405 JSON
+  DELETE http://127.0.0.1:5005/api/notifications/send [405 METHOD NOT ALLOWED, 303B, 10ms]
+  Pass  Response is JSON (never an HTML page)
+  Pass  Status is 405
+  Pass  Error body is {error:{code,message}} with code METHOD_NOT_ALLOWED
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                 25 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                 25 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                 79 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 7s                                            |
+---------------------------------------------------------------------
+| total data received: 16.29kB (approx)                             |
+---------------------------------------------------------------------
+| average response time: 184ms [min: 5ms, max: 1034ms, s.d.: 266ms] |
+---------------------------------------------------------------------

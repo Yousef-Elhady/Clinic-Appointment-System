@@ -11,7 +11,7 @@ Sub-folder Book
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 503
   Pass  error.code is SERVICE_UNAVAILABLE
-  GET http://127.0.0.1:5002/api/slots/17 [200 OK, 283B, 6ms]
+  GET http://127.0.0.1:5002/api/slots/17 [200 OK, 283B, 23ms]
   Pass  The slot was not reserved
 
 Sub-folder Quote
@@ -31,7 +31,7 @@ Sub-folder Complete
   Pass  Error body is {"error": {"code", "message"}}
   Pass  Status is 503
   Pass  error.code is SERVICE_UNAVAILABLE
-  GET http://127.0.0.1:5001/api/appointments/3 [200 OK, 302B, 6ms]
+  GET http://127.0.0.1:5001/api/appointments/3 [200 OK, 302B, 15ms]
   Pass  Appointment C is still CONFIRMED (nothing half-done)
 
 Sub-folder Doctor dashboard
@@ -55,29 +55,29 @@ Sub-folder Send notification
 Sub-folder Doctor & Schedule still answers
   GET http://127.0.0.1:5004/health [errored]
      connect ECONNREFUSED 127.0.0.1:5004
-  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 6ms]
+  GET http://127.0.0.1:5002/api/doctors [200 OK, 869B, 19ms]
   Pass  Response is JSON
   Pass  Status is 200
 
----------------------------------------------------------------------
-|                         |           executed |             failed |
---------------------------+--------------------+---------------------
-|              iterations |                  1 |                  0 |
---------------------------+--------------------+---------------------
-|                requests |                 14 |                  6 |
---------------------------+--------------------+---------------------
-|            test-scripts |                 12 |                  0 |
---------------------------+--------------------+---------------------
-|      prerequest-scripts |                  6 |                  0 |
---------------------------+--------------------+---------------------
-|              assertions |                 24 |                  0 |
----------------------------------------------------------------------
-| total run duration: 10.9s                                         |
----------------------------------------------------------------------
-| total data received: 1.51kB (approx)                              |
----------------------------------------------------------------------
-| average response time: 1094ms [min: 6ms, max: 2.2s, s.d.: 1035ms] |
----------------------------------------------------------------------
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  14 |                  6 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  12 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   6 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  24 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 11.7s                                          |
+----------------------------------------------------------------------
+| total data received: 1.51kB (approx)                               |
+----------------------------------------------------------------------
+| average response time: 1118ms [min: 15ms, max: 2.2s, s.d.: 1049ms] |
+----------------------------------------------------------------------
 
 [31m  # [39m[31m failure [39m[31m detail                              [39m
 [90m    [39m[90m         [39m[90m                                     [39m
