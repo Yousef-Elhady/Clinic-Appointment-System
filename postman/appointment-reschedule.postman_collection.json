@@ -1,0 +1,1198 @@
+{
+  "info": {
+    "name": "MediBook-31 - Appointment F2 Reschedule (Member 3)",
+    "description": "PUT /api/appointments/{id}/reschedule: success, every error case, invoice unchanged, RESCHEDULED log rows, and cancelled slot re-booked. Needs all 5 services running and a fresh database (schema.sql + sample_data.sql). One run uses 3 free slots of doctor 1 and keeps 1 booked; reload the SQL files after 3 runs. Run the folders in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "appointmentUrl",
+      "value": "http://127.0.0.1:5001"
+    },
+    {
+      "key": "doctorUrl",
+      "value": "http://127.0.0.1:5002"
+    },
+    {
+      "key": "billingUrl",
+      "value": "http://127.0.0.1:5003"
+    },
+    {
+      "key": "patientUrl",
+      "value": "http://127.0.0.1:5004"
+    },
+    {
+      "key": "notificationUrl",
+      "value": "http://127.0.0.1:5005"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Setup",
+      "item": [
+        {
+          "name": "Register test patient (GOLD) (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register",
+              "host": [
+                "{{patientUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Ahmed\",\n  \"email\": \"resched.{{ts}}@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"pass1234\",\n  \"insurance_plan_code\": \"GOLD\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('patientId', pm.response.json().patient_id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('ts', Date.now());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get free slots of doctor 1 (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1/slots",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1",
+                "slots"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json(); pm.test('at least 3 free slots (reload sample_data.sql if not)', () => pm.expect(s.length).to.be.at.least(3));",
+                  "pm.collectionVariables.set('slotA', s[0].slot_id);",
+                  "pm.collectionVariables.set('slotB', s[1].slot_id);",
+                  "pm.collectionVariables.set('slotC', s[2].slot_id);",
+                  "pm.collectionVariables.set('slotBDate', s[1].slot_date);",
+                  "pm.collectionVariables.set('slotBTime', s[1].start_time);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get a free slot of doctor 2 (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/2/slots",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "2",
+                "slots"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('otherDoctorSlot', pm.response.json()[0].slot_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book appointment A on slot A (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{slotA}},\n  \"reason\": \"Check-up\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('CONFIRMED and notification SENT', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('CONFIRMED'); pm.expect(j.notification).to.eql('SENT'); });",
+                  "pm.collectionVariables.set('apptA', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book appointment X on slot C (201) - occupies slot C",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{slotC}},\n  \"reason\": \"Check-up\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('CONFIRMED and notification SENT', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('CONFIRMED'); pm.expect(j.notification).to.eql('SENT'); });",
+                  "pm.collectionVariables.set('apptX', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invoice of A before reschedule (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/{{apptA}}",
+              "host": [
+                "{{billingUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "invoices",
+                "{{apptA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('invoiceBefore', JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Reschedule: success",
+      "item": [
+        {
+          "name": "PUT reschedule A to slot B - same doctor (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotB}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('slot_id is the new slot, status still CONFIRMED', () => { pm.expect(j.slot_id).to.eql(Number(pm.collectionVariables.get('slotB'))); pm.expect(j.status).to.eql('CONFIRMED'); });",
+                  "pm.test('notification SENT', () => pm.expect(j.notification).to.eql('SENT'));",
+                  "pm.test('old_slot_id is slot A', () => pm.expect(j.old_slot_id).to.eql(Number(pm.collectionVariables.get('slotA'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Old slot A is AVAILABLE again (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{slotA}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot A AVAILABLE', () => pm.expect(pm.response.json().status).to.eql('AVAILABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New slot B is BOOKED (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{slotB}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotB}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot B BOOKED', () => pm.expect(pm.response.json().status).to.eql('BOOKED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET appointment A shows the new slot_id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot_id == slot B', () => pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('slotB'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invoice of A is unchanged (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/{{apptA}}",
+              "host": [
+                "{{billingUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "invoices",
+                "{{apptA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('invoice identical to the one before', () => pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.collectionVariables.get('invoiceBefore')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notification log has 2 RESCHEDULED rows (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications?patient_id={{patientId}}",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "patient_id",
+                  "value": "{{patientId}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('notification_log has exactly 2 RESCHEDULED rows (EMAIL + SMS) for this appointment', () => {const rows = pm.response.json().filter(r => r.appointment_id == pm.collectionVariables.get('apptA') && r.type === 'RESCHEDULED');pm.expect(rows.length).to.eql(2); pm.expect(rows.map(r => r.channel).sort()).to.eql(['EMAIL','SMS']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Reschedule: error cases",
+      "item": [
+        {
+          "name": "Unknown appointment -> 404 NOT_FOUND",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/999999/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "999999",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotA}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body is {error:{code,message}} with code NOT_FOUND', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('NOT_FOUND'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown new slot -> 404 NOT_FOUND",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 999999\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body is {error:{code,message}} with code NOT_FOUND', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('NOT_FOUND'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Slot of a different doctor -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{otherDoctorSlot}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body is {error:{code,message}} with code VALIDATION_ERROR', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('VALIDATION_ERROR'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other doctor's slot was NOT reserved (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{otherDoctorSlot}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{otherDoctorSlot}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('still AVAILABLE', () => pm.expect(pm.response.json().status).to.eql('AVAILABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Slot already booked by X -> 409 SLOT_NOT_AVAILABLE",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotC}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error body is {error:{code,message}} with code SLOT_NOT_AVAILABLE', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('SLOT_NOT_AVAILABLE'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "After the 409, A is unchanged: still on slot B (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot_id == slot B', () => pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('slotB'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same slot it already holds -> 409 SLOT_NOT_AVAILABLE",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotB}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error body is {error:{code,message}} with code SLOT_NOT_AVAILABLE', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('SLOT_NOT_AVAILABLE'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing new_slot_id -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body is {error:{code,message}} with code VALIDATION_ERROR', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('VALIDATION_ERROR'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "new_slot_id is a string -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": \"abc\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body is {error:{code,message}} with code VALIDATION_ERROR', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('VALIDATION_ERROR'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "new_slot_id is 0 -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 0\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body is {error:{code,message}} with code VALIDATION_ERROR', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('VALIDATION_ERROR'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Body is not JSON -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "not json"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body is {error:{code,message}} with code VALIDATION_ERROR', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('VALIDATION_ERROR'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel X (200) - prepares a non-CONFIRMED appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptX}}/cancel",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptX}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule CANCELLED appointment -> 409 INVALID_STATUS",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptX}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptX}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotA}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error body is {error:{code,message}} with code INVALID_STATUS', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('INVALID_STATUS'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Slot A was not touched by that failure (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{slotA}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot A AVAILABLE', () => pm.expect(pm.response.json().status).to.eql('AVAILABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete A (200) - prepares a COMPLETED appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/complete",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "complete"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('COMPLETED', () => pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule COMPLETED appointment -> 409 INVALID_STATUS",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/{{apptA}}/reschedule",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{apptA}}",
+                "reschedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{slotA}}\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error body is {error:{code,message}} with code INVALID_STATUS', () => {const j = pm.response.json(); pm.expect(j.error.code).to.eql('INVALID_STATUS'); pm.expect(j.error.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Cancelled slot can be booked again (evidence)",
+      "item": [
+        {
+          "name": "Slot C is AVAILABLE after X was cancelled (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/{{slotC}}",
+              "host": [
+                "{{doctorUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotC}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slot C AVAILABLE', () => pm.expect(pm.response.json().status).to.eql('AVAILABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book the SAME slot C again (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book",
+              "host": [
+                "{{appointmentUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "book"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": 1,\n  \"slot_id\": {{slotC}},\n  \"reason\": \"Check-up\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response is JSON (never an HTML page)', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('CONFIRMED and notification SENT', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('CONFIRMED'); pm.expect(j.notification).to.eql('SENT'); });",
+                  "pm.collectionVariables.set('apptY', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -70,7 +70,6 @@ def handle_unexpected_error(exc):
     return error_response(500, "INTERNAL_ERROR", "Unexpected error in the Appointment Service")
 
 
-# open_cursor - open the connection and cursor, always close them at the end
 @contextmanager
 def open_cursor():
     connection = get_db_connection()
@@ -508,7 +507,6 @@ def cancel_appointment(appointment_id):
             raise ApiError(409, "INVALID_STATUS", "Only a CONFIRMED appointment can be cancelled")
         connection.commit()
 
-    # status is CANCELLED now; if a required step fails we roll back
     try:
         release_slot(appointment["slot_id"])
     except ApiError:
@@ -600,6 +598,99 @@ def complete_appointment(appointment_id):
         updated = find_appointment(cursor, appointment_id)
 
     result = appointment_to_json(updated)
+    result["notification"] = notification
+    return jsonify(result), 200
+
+
+
+def best_effort_slot_call(slot_id, action):
+    """Used only while undoing a failed reschedule. Never raises, only logs."""
+    try:
+        reply = requests.put(f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/{action}",
+                             timeout=REQUEST_TIMEOUT)
+        if reply.status_code != 200:
+            app.logger.warning("Undo: %s of slot %s answered HTTP %s",
+                               action, slot_id, reply.status_code)
+            return False
+        return True
+    except requests.RequestException:
+        app.logger.warning("Undo: could not %s slot %s (Doctor Service unavailable)",
+                           action, slot_id)
+        return False
+
+
+@app.put("/api/appointments/<int:appointment_id>/reschedule")
+def reschedule_appointment(appointment_id):
+    body = read_json_body()
+    new_slot_id = body.get("new_slot_id")
+    if not positive_int(new_slot_id):
+        raise ApiError(400, "VALIDATION_ERROR", "new_slot_id must be a positive integer")
+
+    with open_cursor() as (_, cursor):
+        appointment = find_appointment(cursor, appointment_id)
+
+    if appointment is None:
+        raise ApiError(404, "NOT_FOUND", f"Appointment {appointment_id} not found")
+
+    if appointment["status"] != "CONFIRMED":
+        raise ApiError(409, "INVALID_STATUS", "Only a CONFIRMED appointment can be rescheduled")
+
+    old_slot_id = appointment["slot_id"]
+
+    new_slot = get_from_service(f"{DOCTOR_SERVICE_URL}/api/slots/{new_slot_id}",
+                                f"Slot {new_slot_id} not found", "Doctor Service")
+
+    if new_slot.get("doctor_id") != appointment["doctor_id"]:
+        raise ApiError(400, "VALIDATION_ERROR",
+                       f"Slot {new_slot_id} does not belong to doctor {appointment['doctor_id']}; "
+                       "an appointment can only be moved to another slot of the same doctor")
+
+
+    reserve_slot(new_slot_id)
+
+    try:
+        release_slot(old_slot_id)
+    except ApiError:
+        best_effort_slot_call(new_slot_id, "release")
+        raise
+
+
+    try:
+        with open_cursor() as (connection, cursor):
+            cursor.execute(
+                """
+                UPDATE appointments
+                SET slot_id = %s
+                WHERE appointment_id = %s AND slot_id = %s AND status = 'CONFIRMED'
+                """,
+                (new_slot_id, appointment_id, old_slot_id)
+            )
+            changed = cursor.rowcount
+            connection.commit()
+    except Error:
+        best_effort_slot_call(old_slot_id, "reserve")
+        best_effort_slot_call(new_slot_id, "release")
+        raise
+
+    if changed != 1:
+        best_effort_slot_call(old_slot_id, "reserve")
+        best_effort_slot_call(new_slot_id, "release")
+        raise ApiError(409, "INVALID_STATUS",
+                       "The appointment changed while it was being rescheduled")
+
+    
+    notification = send_notification(appointment_id, "RESCHEDULED")
+
+    with open_cursor() as (_, cursor):
+        updated = find_appointment(cursor, appointment_id)
+
+    result = appointment_to_json(updated)
+    result["old_slot_id"] = old_slot_id
+    result["slot"] = {
+        "slot_id": new_slot_id,
+        "slot_date": new_slot.get("slot_date"),
+        "start_time": new_slot.get("start_time")
+    }
     result["notification"] = notification
     return jsonify(result), 200
 

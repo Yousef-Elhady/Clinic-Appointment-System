@@ -38,7 +38,7 @@ def handle_service_error(exc):
 @app.errorhandler(HTTPException)
 def handle_http_error(exc):
     if exc.code == 404:
-        return error_response(404, "NOT_FOUND", f"No endpoint at {exc.description}")
+        return error_response(404, "NOT_FOUND", f"No endpoint at {request.path}")
     if exc.code == 405:
         return error_response(405, "METHOD_NOT_ALLOWED", exc.description)
     return error_response(exc.code or 500, "HTTP_ERROR", exc.description)
@@ -121,7 +121,9 @@ def build_messages(ntype, appt_id, patient, doctor, slot, total):
 
 @app.post("/api/notifications/send")
 def send():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error_response(400, "VALIDATION_ERROR", "Request body must be a JSON object")
     appt_id = data.get("appointment_id")
     ntype = str(data.get("type", "")).upper()
 

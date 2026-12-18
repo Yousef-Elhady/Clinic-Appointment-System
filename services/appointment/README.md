@@ -37,6 +37,7 @@ Service URLs also have defaults in `config.py` and use `127.0.0.1`.
 | POST | `/api/appointments/book` | 201 booking response (below) | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `SLOT_NOT_AVAILABLE`, 503 `SERVICE_UNAVAILABLE` |
 | GET | `/api/appointments/{appointment_id}` | 200 appointment | 404 `NOT_FOUND` |
 | GET | `/api/appointments?patient_id={id}` | 200 array, newest first | 400 `VALIDATION_ERROR` |
+| PUT | `/api/appointments/{id}/reschedule` (F2, bonus) | 200 updated appointment | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `SLOT_NOT_AVAILABLE`, 409 `INVALID_STATUS`, 503 `SERVICE_UNAVAILABLE` |
 
 Booking body: `patient_id`, `doctor_id`, `slot_id`, `reason` (all required,
 IDs must be positive integers, reason must not be empty).
@@ -70,6 +71,18 @@ GET one appointment returns `appointment_id`, `patient_id`, `doctor_id`,
 7. Send the confirmation (Notification Service). If that fails, the booking
    still succeeds and the response has `"notification": "FAILED"`.
 8. Return 201 with the booking response.
+
+## How reschedule works (F2)
+
+Body: `{"new_slot_id": 12}`. Only a `CONFIRMED` appointment, and only a slot of the same doctor.
+
+1. Validate `new_slot_id`. Load the appointment (404 if missing, 409 `INVALID_STATUS` if not `CONFIRMED`).
+2. Read the new slot (404 if missing). If it belongs to another doctor, return 400 before anything is reserved.
+3. Reserve the new slot first (Doctor Service). If it is taken, return 409 `SLOT_NOT_AVAILABLE`.
+4. Release the old slot. If this fails, undo step 3 (release the new slot).
+5. Update `appointments.slot_id`. If this fails, undo steps 4 and 3 (re-reserve the old slot, release the new one).
+6. Send a `RESCHEDULED` notification. If it fails, the reschedule still succeeds (`"notification": "FAILED"`).
+7. Return 200 with the appointment, `old_slot_id`, the new `slot` and `notification`. The invoice is not touched.
 
 ## Notes
 
