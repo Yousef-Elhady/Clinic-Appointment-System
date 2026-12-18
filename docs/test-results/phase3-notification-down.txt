@@ -1,0 +1,67 @@
+newman
+
+medibook-31
+
+Folder 16 One service down (manual) / Notification down
+Sub-folder Book still succeeds
+  GET http://127.0.0.1:5005/health [errored]
+     connect ECONNREFUSED 127.0.0.1:5005
+  POST http://127.0.0.1:5001/api/appointments/book [201 CREATED, 529B, 2.6s]
+  Pass  Response is JSON
+  Pass  Status is 201
+  Pass  Booking is CONFIRMED and notification is FAILED
+
+Sub-folder Invoice exists for that booking
+  GET http://127.0.0.1:5005/health [errored]
+     connect ECONNREFUSED 127.0.0.1:5005
+  GET http://127.0.0.1:5003/api/billing/invoices/6 [200 OK, 342B, 8ms]
+  Pass  Response is JSON
+  Pass  Status is 200
+  Pass  Invoice is ISSUED
+
+Sub-folder Cancel still succeeds
+  GET http://127.0.0.1:5005/health [errored]
+     connect ECONNREFUSED 127.0.0.1:5005
+  PUT http://127.0.0.1:5001/api/appointments/6/cancel [200 OK, 327B, 2.2s]
+  Pass  Response is JSON
+  Pass  Status is 200
+  Pass  Status is CANCELLED
+  GET http://127.0.0.1:5002/api/slots/17 [200 OK, 283B, 6ms]
+  Pass  The slot is free again
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  7 |                  3 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  6 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  3 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                 10 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 5.2s                                          |
+---------------------------------------------------------------------
+| total data received: 812B (approx)                                |
+---------------------------------------------------------------------
+| average response time: 1031ms [min: 6ms, max: 2.6s, s.d.: 1236ms] |
+---------------------------------------------------------------------
+
+[31m  # [39m[31m failure [39m[31m detail                              [39m
+[90m    [39m[90m         [39m[90m                                     [39m
+ 1.  Error                                        
+              connect ECONNREFUSED 127.0.0.1:5005 
+              at request                          
+              inside ""                           
+[90m    [39m[90m         [39m[90m                                     [39m
+ 2.  Error                                        
+              connect ECONNREFUSED 127.0.0.1:5005 
+              at request                          
+              inside ""                           
+[90m    [39m[90m         [39m[90m                                     [39m
+ 3.  Error                                        
+              connect ECONNREFUSED 127.0.0.1:5005 
+              at request                          
+              inside ""                           
